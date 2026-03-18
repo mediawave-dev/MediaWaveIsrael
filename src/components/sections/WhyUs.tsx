@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { LottieIcon } from '../ui'
+import { useState, useEffect, useRef } from 'react'
+import { m } from 'framer-motion'
+import { LottieIcon } from '../ui/LottieIcon'
 import SectionSkeleton from '../ui/SectionSkeleton'
 import { useDirectusQuery } from '../../directus/hooks'
 import { getWhyUs } from '../../directus/queries'
@@ -53,6 +53,9 @@ export default function WhyUs() {
 
   // Detect reduced motion preference
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+  // Lazy-load video only when section is visible
+  const [videoVisible, setVideoVisible] = useState(false)
+  const sectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -62,6 +65,16 @@ export default function WhyUs() {
     return () => mediaQuery.removeEventListener('change', handleChange)
   }, [])
 
+  useEffect(() => {
+    if (prefersReducedMotion) return
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setVideoVisible(true); observer.disconnect() } },
+      { rootMargin: '200px' }
+    )
+    if (sectionRef.current) observer.observe(sectionRef.current)
+    return () => observer.disconnect()
+  }, [prefersReducedMotion])
+
   if (loading && !differentiators) {
     return <SectionSkeleton lines={3} />
   }
@@ -70,6 +83,7 @@ export default function WhyUs() {
 
   return (
     <section
+      ref={sectionRef}
       id="why-us"
       aria-label="למה אנחנו"
       className="relative py-16 md:py-20 overflow-hidden"
@@ -100,7 +114,7 @@ export default function WhyUs() {
           className="absolute inset-0 w-full h-full object-cover hidden md:block opacity-40"
           style={{ zIndex: 0 }}
         >
-          <source src="/videos/whyus-bg.mp4" type="video/mp4" />
+          {videoVisible && <source src="/videos/whyus-bg.mp4" type="video/mp4" />}
         </video>
       )}
 
@@ -127,7 +141,7 @@ export default function WhyUs() {
       {/* ===== LAYER 3: Content ===== */}
       <div className="relative z-2 container max-w-5xl">
         {/* Header */}
-        <motion.div
+        <m.div
           className="text-center mb-12"
           initial={{ opacity: 0, transform: 'translateY(20px)' }}
           whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
@@ -139,7 +153,7 @@ export default function WhyUs() {
           <p className="text-lg text-brown-light">
             שלושה דברים שמבדילים אותנו
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -147,7 +161,7 @@ export default function WhyUs() {
             const colors = colorMap[item.color] ?? colorMap.orange
             const hasLottie = !!item.lottieAnimation
             return (
-              <motion.div
+              <m.div
                 key={item._id}
                 className={`bg-white/95 backdrop-blur-sm rounded-xl p-6 border ${colors.border} shadow-sm group text-center`}
                 initial={{ opacity: 0, transform: 'translateY(20px)' }}
@@ -172,7 +186,7 @@ export default function WhyUs() {
                 <p className="text-brown-light leading-relaxed">
                   {item.description}
                 </p>
-              </motion.div>
+              </m.div>
             )
           })}
         </div>

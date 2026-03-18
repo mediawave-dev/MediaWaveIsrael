@@ -7,7 +7,7 @@ import { MotionProvider } from './components/MotionProvider'
 import SEO from './components/SEO'
 
 // Above-fold: load immediately
-import { Hero } from './components/sections'
+import Hero from './components/sections/Hero'
 
 // Below-fold: lazy load for better initial performance
 const WhyUs = lazy(() => import('./components/sections/WhyUs'))
@@ -23,6 +23,8 @@ const Privacy = lazy(() => import('./components/pages/Privacy'))
 const Blog = lazy(() => import('./components/pages/Blog'))
 const BlogPost = lazy(() => import('./components/pages/BlogPost'))
 const NotFound = lazy(() => import('./components/pages/NotFound'))
+const ServicePage = lazy(() => import('./components/pages/ServicePage'))
+const PortfolioExample = lazy(() => import('./components/pages/PortfolioExample'))
 
 // Sanity Studio: lazy-loaded, rendered WITHOUT Layout wrapper
 const StudioPage = lazy(() => import('./pages/StudioPage'))
@@ -92,6 +94,8 @@ function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/blog" element={<Suspense fallback={<SectionFallback />}><Blog /></Suspense>} />
                 <Route path="/blog/:slug" element={<Suspense fallback={<SectionFallback />}><BlogPost /></Suspense>} />
+                <Route path="/services/:slug" element={<Suspense fallback={<SectionFallback />}><ServicePage /></Suspense>} />
+                <Route path="/portfolio/:slug" element={<Suspense fallback={<SectionFallback />}><PortfolioExample /></Suspense>} />
                 <Route path="/terms" element={<Suspense fallback={<SectionFallback />}><Terms /></Suspense>} />
                 <Route path="/privacy" element={<Suspense fallback={<SectionFallback />}><Privacy /></Suspense>} />
                 <Route path="*" element={<Suspense fallback={<SectionFallback />}><NotFound /></Suspense>} />

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Logo } from '../ui'
+import Logo from '../ui/Logo'
 import { WHATSAPP_URLS } from '../../utils/whatsapp'
 import { footerLinks } from '../../config/navigation'
 

@@ -1,4 +1,4 @@
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { m, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { ReactNode, useRef } from 'react'
 
 interface ServiceCardProps {
@@ -154,7 +154,7 @@ export default function ServiceCard({
   }
 
   return (
-    <motion.article
+    <m.article
       ref={cardRef}
       className={`relative group bg-white ${shape} p-8 shadow-card overflow-hidden`}
       style={{
@@ -181,7 +181,7 @@ export default function ServiceCard({
       }}
     >
       {/* Dynamic glow background on hover */}
-      <motion.div
+      <m.div
         className="absolute inset-0 pointer-events-none rounded-[inherit]"
         style={{
           background: `radial-gradient(circle at 50% 0%, ${colors.glow}, transparent 70%)`,
@@ -190,7 +190,7 @@ export default function ServiceCard({
       />
 
       {/* Watercolor blob background */}
-      <motion.div
+      <m.div
         className="absolute -top-10 -right-10 w-40 h-40 rounded-full pointer-events-none"
         style={{ background: colors.blob, filter: 'blur(30px)' }}
         initial={{ scale: 0.8, opacity: 0.5 }}
@@ -199,7 +199,7 @@ export default function ServiceCard({
       />
 
       {/* Secondary blob with different animation */}
-      <motion.div
+      <m.div
         className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full pointer-events-none"
         style={{ background: colors.blob, filter: 'blur(25px)' }}
         initial={{ opacity: 0, scale: 0.5 }}
@@ -210,7 +210,7 @@ export default function ServiceCard({
       {/* Glitch RGB split overlay for VHS effect */}
       {animationType === 'glitch' && (
         <>
-          <motion.div
+          <m.div
             className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-0 group-hover:opacity-30"
             style={{
               background: 'linear-gradient(90deg, cyan, transparent, magenta)',
@@ -228,7 +228,7 @@ export default function ServiceCard({
       )}
 
       {/* Icon container with unique animations per type */}
-      <motion.div
+      <m.div
         className="relative z-10 w-16 h-16 mb-6 mx-auto flex items-center justify-center"
         whileHover={
           animationType === 'pulse'
@@ -239,14 +239,14 @@ export default function ServiceCard({
         }
       >
         {/* Layered icon backgrounds */}
-        <motion.div
+        <m.div
           className="absolute inset-0 rounded-2xl"
           style={{ background: colors.bg }}
           animate={{ rotate: 3 }}
           whileHover={{ rotate: 8, scale: 1.05 }}
           transition={{ duration: 0.3 }}
         />
-        <motion.div
+        <m.div
           className="absolute inset-0 rounded-2xl"
           style={{ background: colors.bg }}
           animate={{ rotate: -3 }}
@@ -255,28 +255,28 @@ export default function ServiceCard({
         />
 
         {/* Icon */}
-        <motion.div
+        <m.div
           className="relative z-10"
           style={{ color: colors.icon }}
         >
           {icon}
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
 
       {/* Content */}
       <div className="relative z-10 text-center">
-        <motion.h3
+        <m.h3
           className="text-xl font-headline text-brown-dark mb-3 transition-colors duration-300 group-hover:text-orange"
         >
           {title}
-        </motion.h3>
+        </m.h3>
         <p className="text-brown-light leading-relaxed font-body">
           {description}
         </p>
       </div>
 
       {/* Animated bottom line reveal */}
-      <motion.div
+      <m.div
         className="absolute bottom-0 right-0 left-0 h-1 origin-right"
         style={{ background: `linear-gradient(to left, ${colors.icon}, transparent)` }}
         initial={{ scaleX: 0 }}
@@ -290,7 +290,7 @@ export default function ServiceCard({
         viewBox="0 0 32 32"
         fill="none"
       >
-        <motion.path
+        <m.path
           d="M2 30 Q2 16 16 16 Q30 16 30 2"
           stroke={colors.icon}
           strokeWidth="2"
@@ -306,7 +306,7 @@ export default function ServiceCard({
       {/* Floating particles on hover */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {[...Array(5)].map((_, i) => (
-          <motion.div
+          <m.div
             key={i}
             className="absolute w-1.5 h-1.5 rounded-full opacity-0 group-hover:opacity-60"
             style={{
@@ -327,6 +327,6 @@ export default function ServiceCard({
           />
         ))}
       </div>
-    </motion.article>
+    </m.article>
   )
 }

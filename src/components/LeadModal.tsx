@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
 import { Input } from './ui/Input'
 import { Button } from './ui/Button'
-import { LottieIcon } from './ui/LottieIcon'
+const LottieIcon = lazy(() => import('./ui/LottieIcon').then(m => ({ default: m.LottieIcon })))
 import { X, User, Phone } from 'lucide-react'
 import { isValidName, isValidPhone, validationErrors } from '../utils/validation'
 
@@ -143,12 +143,14 @@ export default function LeadModal() {
 
                                 {/* Lead animation */}
                                 <div className="flex justify-center mb-4">
-                                    <LottieIcon
-                                        animationPath="/animations/13%20Leave%20Details/contact%20us.json"
-                                        size={100}
-                                        playOnHover={false}
-                                        loop={true}
-                                    />
+                                    <Suspense fallback={<div style={{ width: 100, height: 100 }} />}>
+                                        <LottieIcon
+                                            animationPath="/animations/13%20Leave%20Details/contact%20us.json"
+                                            size={100}
+                                            playOnHover={false}
+                                            loop={true}
+                                        />
+                                    </Suspense>
                                 </div>
 
                                 <form onSubmit={handleSubmit} className="space-y-4">

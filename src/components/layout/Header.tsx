@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Logo } from '../ui'
+import Logo from '../ui/Logo'
 import { headerLinks } from '../../config/navigation'
 
 export default function Header() {

@@ -16,10 +16,22 @@ import puppeteer from 'puppeteer'
 const DIST = resolve('dist')
 const PORT = 4173
 
-// Routes to prerender (static pages only — blog posts are dynamic from CMS)
+// Routes to prerender
 const ROUTES = [
   '/',
   '/blog',
+  '/services/building-websites',
+  '/services/landing-pages',
+  '/services/seo-promotion',
+  '/services/chatbots',
+  '/services/video-editing',
+  '/services/memory-videos',
+  '/blog/why-your-business-needs-a-website-2026',
+  '/blog/what-is-pagespeed-and-why-it-matters',
+  '/blog/how-to-choose-web-developer-israel',
+  '/blog/landing-page-guide-for-small-business',
+  '/blog/seo-basics-for-small-business-2026',
+  '/blog/chatbot-for-business-whatsapp-website',
   '/terms',
   '/privacy',
 ]
@@ -107,6 +119,16 @@ async function prerender() {
 
     // Remove the static header placeholder (React header is now in the HTML)
     html = html.replace(/<header id="static-header"[\s\S]*?<\/header>\s*/, '')
+
+    // Remove modulepreload for heavy chunks that were dynamically injected by Vite/React.
+    // These cause the browser to eagerly download MB of code (sanity-studio, lottie, etc.)
+    // competing with the CSS and blocking FCP. Let the browser load them on demand.
+    // Only remove studio-related chunks (4.2MB+) that are NEVER needed on the homepage.
+    // Keep lottie, framer-motion, sanity-client, section chunks — they prevent long JS tasks.
+    const heavyChunks = ['sanity-studio', 'VideoPlayer', 'StudioPage', 'SanityVision', 'lottie', 'LottieIcon']
+    for (const chunk of heavyChunks) {
+      html = html.replace(new RegExp(`<link[^>]*modulepreload[^>]*${chunk}[^>]*>`, 'gi'), '')
+    }
 
     // Write the prerendered HTML
     const outPath = route === '/'

@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { m, useScroll, useTransform } from 'framer-motion'
 
 type ScrollOffsetValue = 'start' | 'end' | 'center' | `${number}` | `${number}px` | `${number}%`
 type ScrollOffsetPair = `${ScrollOffsetValue} ${ScrollOffsetValue}`
@@ -71,7 +71,7 @@ export default function ConnectingLine({
         fill="none"
       >
         {/* Main animated path */}
-        <motion.path
+        <m.path
           d={path}
           stroke={color}
           strokeWidth={strokeWidth}
@@ -86,7 +86,7 @@ export default function ConnectingLine({
         />
 
         {/* Optional second "shadow" path for depth */}
-        <motion.path
+        <m.path
           d={path}
           stroke={color}
           strokeWidth={strokeWidth + 2}
@@ -175,7 +175,7 @@ export function FloatingBlob({
   className?: string
 }) {
   return (
-    <motion.div
+    <m.div
       className={`absolute rounded-full pointer-events-none ${className}`}
       style={{
         width: size,
@@ -223,7 +223,7 @@ export function FloatingDot({
   className?: string
 }) {
   return (
-    <motion.div
+    <m.div
       className={`absolute rounded-full pointer-events-none ${className}`}
       style={{
         width: size,

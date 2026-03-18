@@ -1,10 +1,13 @@
 import { m } from 'framer-motion'
-import { LottieIcon } from '../ui'
+
+import { ArrowLeft } from 'lucide-react'
+import { LottieIcon } from '../ui/LottieIcon'
 import SectionSkeleton from '../ui/SectionSkeleton'
 import { useDirectusQuery } from '../../directus/hooks'
 import { getServices } from '../../directus/queries'
 import { mapService } from '../../directus/mappers'
 import type { DirectusService } from '../../directus/types'
+import { servicesData } from '../../data/services'
 
 interface ServiceItem {
   _id: string
@@ -15,32 +18,50 @@ interface ServiceItem {
   tags?: string[]
 }
 
+const serviceSlugMap: Record<string, string> = Object.fromEntries(
+  servicesData.map((s) => [s.id, s.slug])
+)
+
 const fallbackServices: ServiceItem[] = [
   {
     _id: 'websites',
     title: 'בניית אתרים',
-    description: 'כל אתר נבנה מאפס בקוד, עם הטכנולוגיות המתקדמות בשוק. מהיר, מאובטח, וללא תלות בשום פלטפורמה.',
+    description: 'כל אתר נבנה מאפס בקוד, עם הטכנולוגיות הכי חדשות בשוק. מהיר, מאובטח, ובלי תלות בשום פלטפורמה.',
     lottieAnimation: '/animations/1/web-design.json',
     tags: ['React', 'Next.js', 'Tailwind CSS'],
   },
   {
     _id: 'landing',
     title: 'דפי נחיתה',
-    description: 'דף ממוקד המרה עם WhatsApp וטפסים חכמים.',
+    description: 'דף שמביא תוצאות. עיצוב ממוקד המרה, חיבור ישיר לוואטסאפ וטפסים חכמים שעובדים בשבילכם.',
     lottieAnimation: '/animations/3%20landing%20page/Contact%20us.json',
   },
   {
     _id: 'seo',
     title: 'קידום אורגני',
-    description: 'קידום אורגני שבאמת עובד, עם מחקר מילות מפתח, תוכן ממוקד ומבנה טכני נכון.',
+    description: 'קידום שבאמת מזיז את המחט. מחקר מילות מפתח, תוכן שגוגל אוהב ומבנה טכני שעושה את העבודה.',
     lottieAnimation: '/animations/4%20SEO/Website%20SEO%20Audit.json',
   },
   {
     _id: 'chatbots',
     title: 'צ׳אטבוטים חכמים',
-    description: 'צ׳אטבוטים מבוססי AI מהדור האחרון. אוטומציה של שירות לקוחות, תמיכה 24/7, ואיסוף לידים – הכל בלי להוסיף כוח אדם.',
+    description: 'בוטים שמדברים עם הלקוחות שלכם 24 שעות ביממה. שירות לקוחות, איסוף לידים ותמיכה בלי להוסיף כוח אדם.',
     lottieAnimation: '/animations/14%20chatbot/Live%20chatbot.json',
     lottieSize: 160,
+  },
+  {
+    _id: 'video-editing',
+    title: 'עריכת וידאו',
+    description: 'עריכה מקצועית של סרטונים והמרת קלטות וידאו ומדיה ישנה לפורמט דיגיטלי.',
+    lottieAnimation: '/animations/10%20design/Web%20Design%20Illustration.json',
+    lottieSize: 140,
+  },
+  {
+    _id: 'memory-videos',
+    title: 'סרטוני זיכרונות',
+    description: 'לוקחים תמונות ישנות מהאלבום המשפחתי ומנפישים אותן לסרטון מרגש עם מעברים חלקים בין התמונות. מתנה מושלמת לימי הולדת ואירועים.',
+    lottieAnimation: '/animations/AI/AI%20animation.json',
+    lottieSize: 140,
   },
 ]
 
@@ -121,8 +142,8 @@ export default function Services() {
           </m.p>
         </div>
 
-        {/* 4-column Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Services Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((service, index) => (
             <ServiceCard key={service._id} service={service} index={index} />
           ))}
@@ -156,9 +177,10 @@ export default function Services() {
   )
 }
 
-// Glassmorphism service card
+// Glassmorphism service card with link to service page
 function ServiceCard({ service, index }: { service: ServiceItem; index: number }) {
   const hasLottie = !!service.lottieAnimation
+  const slug = serviceSlugMap[service._id]
 
   return (
     <m.div
@@ -188,7 +210,7 @@ function ServiceCard({ service, index }: { service: ServiceItem; index: number }
 
       {/* Card content */}
       <div className="p-5 md:p-6 text-center flex flex-col h-full">
-        {/* Icon / Lottie - same container for all */}
+        {/* Icon / Lottie */}
         <div className="h-32 flex items-center justify-center mb-5 overflow-visible">
           {hasLottie ? (
             <div
@@ -213,11 +235,26 @@ function ServiceCard({ service, index }: { service: ServiceItem; index: number }
           {service.title}
         </h3>
 
-        {/* Description - single sentence */}
+        {/* Description */}
         <p className="text-base leading-relaxed mb-4 flex-grow" style={{ color: '#6A6A6A' }}>
           {service.description}
         </p>
 
+        {/* Link to full page */}
+        {slug && (
+          <div className="mt-auto pt-3 border-t" style={{ borderColor: 'rgba(125, 211, 252, 0.1)' }}>
+            <a
+              href={`/services/${slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:opacity-80"
+              style={{ color: '#0284c7' }}
+            >
+              קראו עוד
+              <ArrowLeft size={14} />
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Subtle hover gradient overlay */}

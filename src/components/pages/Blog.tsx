@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { Calendar, ArrowLeft, BookOpen } from 'lucide-react'
 import SectionSkeleton from '../ui/SectionSkeleton'
 import { useDirectusQuery } from '../../directus/hooks'
@@ -7,6 +7,7 @@ import { getBlogPosts } from '../../directus/queries'
 import { mapBlogPost } from '../../directus/mappers'
 import { assetUrl } from '../../directus/imageUrl'
 import type { DirectusBlogPost } from '../../directus/types'
+import { blogPosts as staticPosts } from '../../data/blog-posts'
 import SEO from '../SEO'
 
 interface BlogPost {
@@ -20,6 +21,20 @@ interface BlogPost {
   publishedAt: string
 }
 
+const fallbackPosts: BlogPost[] = staticPosts
+  .filter((p) => p.published)
+  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  .map((p) => ({
+    _id: p.slug,
+    title: p.title,
+    slug: p.slug,
+    excerpt: p.excerpt,
+    featuredImage: p.image ?? null,
+    author: p.author,
+    tags: p.tags,
+    publishedAt: p.date,
+  }))
+
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('he-IL', {
     year: 'numeric',
@@ -29,9 +44,10 @@ function formatDate(iso: string): string {
 }
 
 export default function Blog() {
-  const { data: raw, loading } = useDirectusQuery<DirectusBlogPost[]>(getBlogPosts)
+  const { data: raw, loading, error } = useDirectusQuery<DirectusBlogPost[]>(getBlogPosts)
 
-  const posts: BlogPost[] = (raw ?? []).map(mapBlogPost)
+  const cmsPosts: BlogPost[] = (raw ?? []).map(mapBlogPost)
+  const posts = cmsPosts.length > 0 ? cmsPosts : (error || (!loading && cmsPosts.length === 0) ? fallbackPosts : [])
 
   return (
     <div className="min-h-screen bg-cream pt-32 pb-20">
@@ -42,7 +58,7 @@ export default function Blog() {
       />
       <div className="container max-w-4xl">
         {/* Header */}
-        <motion.div
+        <m.div
           className="mb-14 text-center"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -59,7 +75,7 @@ export default function Blog() {
           <p className="text-lg text-brown-light max-w-xl mx-auto leading-relaxed">
             טיפים, מדריכים ותובנות מעולם הפיתוח והעיצוב הדיגיטלי
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Loading state */}
         {loading && <SectionSkeleton lines={3} showHeader={false} />}
@@ -70,14 +86,16 @@ export default function Blog() {
         ) : !loading ? (
           <div className="grid gap-8">
             {posts.map((post, index) => (
-              <motion.article
+              <m.article
                 key={post._id}
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               >
-                <Link
-                  to={`/blog/${post.slug}`}
+                <a
+                  href={`/blog/${post.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="group block bg-white rounded-2xl overflow-hidden border border-cream-darker/30 shadow-sm hover:shadow-md transition-shadow duration-300"
                 >
                   {/* Featured image */}
@@ -130,14 +148,14 @@ export default function Blog() {
                       </span>
                     </div>
                   </div>
-                </Link>
-              </motion.article>
+                </a>
+              </m.article>
             ))}
           </div>
         ) : null}
 
         {/* Back to home */}
-        <motion.div
+        <m.div
           className="mt-14 text-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -150,7 +168,7 @@ export default function Blog() {
             <ArrowLeft size={18} className="rotate-180" />
             חזרה לדף הבית
           </Link>
-        </motion.div>
+        </m.div>
       </div>
     </div>
   )
@@ -158,7 +176,7 @@ export default function Blog() {
 
 function EmptyState() {
   return (
-    <motion.div
+    <m.div
       className="text-center py-20"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -167,13 +185,13 @@ function EmptyState() {
       {/* Decorative illustration */}
       <div className="relative w-32 h-32 mx-auto mb-8">
         <div className="absolute inset-0 rounded-full bg-orange/10 blur-2xl" />
-        <motion.div
+        <m.div
           className="relative w-full h-full rounded-full bg-cream-dark flex items-center justify-center"
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
         >
           <BookOpen size={48} className="text-orange/60" />
-        </motion.div>
+        </m.div>
       </div>
 
       <h2 className="text-3xl font-headline text-brown-dark mb-3">
@@ -183,6 +201,6 @@ function EmptyState() {
         אנחנו עובדים על תכנים מקצועיים שיעזרו לכם להבין טוב יותר את עולם הדיגיטל.
         חזרו בקרוב!
       </p>
-    </motion.div>
+    </m.div>
   )
 }

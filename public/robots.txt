@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mediawaveisrael.com/sitemap.xml
+Sitemap: https://mediawave.co.il/sitemap.xml

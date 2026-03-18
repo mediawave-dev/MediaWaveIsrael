@@ -1,5 +1,5 @@
 import { useParams, Link, Navigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { Calendar, ArrowRight, User } from 'lucide-react'
 import SectionSkeleton from '../ui/SectionSkeleton'
 import { useDirectusQuery } from '../../directus/hooks'
@@ -8,6 +8,7 @@ import { mapBlogPost } from '../../directus/mappers'
 import { assetUrl } from '../../directus/imageUrl'
 import { HtmlContent } from '../../directus/HtmlContent'
 import type { DirectusBlogPost } from '../../directus/types'
+import { blogPosts as staticPosts } from '../../data/blog-posts'
 import SEO from '../SEO'
 
 interface BlogPost {
@@ -20,6 +21,22 @@ interface BlogPost {
   author: string
   tags: string[]
   publishedAt: string
+}
+
+function getStaticPost(slug: string): BlogPost | null {
+  const sp = staticPosts.find((p) => p.slug === slug && p.published)
+  if (!sp) return null
+  return {
+    _id: sp.slug,
+    title: sp.title,
+    slug: sp.slug,
+    excerpt: sp.excerpt,
+    content: sp.content,
+    featuredImage: sp.image ?? null,
+    author: sp.author,
+    tags: sp.tags,
+    publishedAt: sp.date,
+  }
 }
 
 function formatDate(iso: string): string {
@@ -35,9 +52,10 @@ export default function BlogPost() {
   const { data: rawPosts, loading, error } = useDirectusQuery<DirectusBlogPost[]>(
     () => getBlogPostBySlug(slug!), [slug]
   )
-  const post: BlogPost | null = rawPosts?.[0] ? mapBlogPost(rawPosts[0]) : null
+  const cmsPost: BlogPost | null = rawPosts?.[0] ? mapBlogPost(rawPosts[0]) : null
+  const post = cmsPost ?? (error || (!loading && !cmsPost) ? getStaticPost(slug!) : null)
 
-  if (loading) {
+  if (loading && !post) {
     return (
       <div className="min-h-screen bg-cream pt-32 pb-20">
         <div className="container max-w-[700px]">
@@ -47,7 +65,7 @@ export default function BlogPost() {
     )
   }
 
-  if (!post || error) {
+  if (!post) {
     return <Navigate to="/blog" replace />
   }
 
@@ -75,24 +93,24 @@ export default function BlogPost() {
         author: {
           '@type': 'Organization',
           name: post.author,
-          url: 'https://mediawaveisrael.com',
+          url: 'https://mediawave.co.il',
         },
         publisher: {
           '@type': 'Organization',
           name: 'MediaWave Israel',
-          url: 'https://mediawaveisrael.com',
-          logo: { '@type': 'ImageObject', url: 'https://mediawaveisrael.com/images/logo.webp' },
+          url: 'https://mediawave.co.il',
+          logo: { '@type': 'ImageObject', url: 'https://mediawave.co.il/images/logo.webp' },
         },
         mainEntityOfPage: {
           '@type': 'WebPage',
-          '@id': `https://mediawaveisrael.com/blog/${post.slug}`,
+          '@id': `https://mediawave.co.il/blog/${post.slug}`,
         },
         inLanguage: 'he',
         keywords: post.tags.join(', '),
       }) }} />
       <article className="container max-w-[700px]">
         {/* Back link */}
-        <motion.div
+        <m.div
           className="mb-8"
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -105,10 +123,10 @@ export default function BlogPost() {
             <ArrowRight size={16} />
             חזרה לבלוג
           </Link>
-        </motion.div>
+        </m.div>
 
         {/* Header */}
-        <motion.header
+        <m.header
           className="mb-10"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -155,19 +173,19 @@ export default function BlogPost() {
               <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
             </div>
           </div>
-        </motion.header>
+        </m.header>
 
         {/* Content */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
           <HtmlContent html={post.content} className="prose-hebrew" />
-        </motion.div>
+        </m.div>
 
         {/* Footer CTA */}
-        <motion.div
+        <m.div
           className="mt-16 pt-10 border-t border-cream-darker text-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -192,7 +210,7 @@ export default function BlogPost() {
               צרו קשר
             </a>
           </div>
-        </motion.div>
+        </m.div>
       </article>
     </div>
   )

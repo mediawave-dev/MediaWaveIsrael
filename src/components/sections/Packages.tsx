@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { m, useScroll, useTransform } from 'framer-motion'
 import { Check, Star } from 'lucide-react'
 import SectionSkeleton from '../ui/SectionSkeleton'
 import { useDirectusQuery } from '../../directus/hooks'
@@ -53,7 +53,7 @@ const cardVariants = {
 
 function PackageCard({ pkg }: { pkg: PackageItem }) {
   return (
-    <motion.div
+    <m.div
       variants={cardVariants}
       className={`relative flex flex-col rounded-2xl p-8 transition-shadow duration-300 ${
         pkg.popular
@@ -70,7 +70,7 @@ function PackageCard({ pkg }: { pkg: PackageItem }) {
     >
       {/* Popular badge */}
       {pkg.popular && (
-        <motion.div
+        <m.div
           className="absolute -top-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-orange text-white text-sm font-semibold px-5 py-2 rounded-full shadow-md"
           initial={{ opacity: 0, y: -10, scale: 0.9 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -79,7 +79,7 @@ function PackageCard({ pkg }: { pkg: PackageItem }) {
         >
           <Star size={14} fill="currentColor" />
           <span>הכי פופולרי</span>
-        </motion.div>
+        </m.div>
       )}
 
       {/* Header */}
@@ -112,7 +112,7 @@ function PackageCard({ pkg }: { pkg: PackageItem }) {
       <p className="text-xs text-brown-muted mb-6">{pkg.idealFor}</p>
 
       {/* CTA */}
-      <motion.a
+      <m.a
         href={pkg.ctaLink}
         className={`block text-center font-semibold py-3.5 px-6 rounded-full transition-colors duration-300 ${
           pkg.popular
@@ -125,8 +125,8 @@ function PackageCard({ pkg }: { pkg: PackageItem }) {
         transition={{ type: 'spring', stiffness: 400, damping: 25 }}
       >
         {pkg.cta}
-      </motion.a>
-    </motion.div>
+      </m.a>
+    </m.div>
   )
 }
 
@@ -160,14 +160,14 @@ export default function Packages() {
       className="relative py-16 md:py-24 bg-cream overflow-hidden"
     >
       {/* Background decoration — parallax glow */}
-      <motion.div className="absolute top-1/3 left-[8%] w-72 h-72 pointer-events-none" style={{ y: bgY }}>
+      <m.div className="absolute top-1/3 left-[8%] w-72 h-72 pointer-events-none" style={{ y: bgY }}>
         <div className="w-full h-full rounded-full bg-orange/6 blur-3xl" />
-      </motion.div>
+      </m.div>
 
       <div className="container relative">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12 md:mb-16">
-          <motion.span
+          <m.span
             className="inline-flex items-center gap-2 bg-orange/10 text-orange text-sm font-semibold px-5 py-2.5 rounded-full mb-6"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -176,9 +176,9 @@ export default function Packages() {
           >
             <span className="w-2 h-2 bg-orange rounded-full animate-pulse" />
             תמחור שקוף
-          </motion.span>
+          </m.span>
 
-          <motion.h2
+          <m.h2
             className="text-h2 mb-4"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -186,9 +186,9 @@ export default function Packages() {
             transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           >
             החבילות שלנו
-          </motion.h2>
+          </m.h2>
 
-          <motion.p
+          <m.p
             className="text-lg text-brown-light leading-relaxed"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -196,11 +196,11 @@ export default function Packages() {
             transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' as const }}
           >
             בחרו את החבילה שמתאימה לכם. כל פרויקט מותאם אישית לצרכים שלכם
-          </motion.p>
+          </m.p>
         </div>
 
         {/* Cards grid — staggered entrance */}
-        <motion.div
+        <m.div
           className="grid md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto items-start"
           variants={containerVariants}
           initial="hidden"
@@ -210,10 +210,10 @@ export default function Packages() {
           {packages.map((pkg) => (
             <PackageCard key={pkg._id} pkg={pkg} />
           ))}
-        </motion.div>
+        </m.div>
 
         {/* Bottom note */}
-        <motion.p
+        <m.p
           className="text-center text-sm text-brown-muted mt-10 max-w-lg mx-auto"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -221,7 +221,7 @@ export default function Packages() {
           transition={{ delay: 0.6, duration: 0.5 }}
         >
           כל המחירים כוללים מע״מ. התמחור הסופי נקבע לפי היקף הפרויקט ודרישות הלקוח.
-        </motion.p>
+        </m.p>
       </div>
     </section>
   )

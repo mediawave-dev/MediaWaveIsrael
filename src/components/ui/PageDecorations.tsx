@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { m, useScroll, useTransform } from 'framer-motion'
 import { FloatingBlob, FloatingDot, GrainOverlay } from './ConnectingLine'
 
 /**
@@ -78,7 +78,7 @@ export default function PageDecorations() {
           fill="none"
         >
           {/* Hero → Services connecting line */}
-          <motion.path
+          <m.path
             d="M100,8 Q70,12 50,10 Q30,8 0,15"
             stroke="var(--color-orange)"
             strokeWidth="0.15"
@@ -88,7 +88,7 @@ export default function PageDecorations() {
           />
 
           {/* Services → About connecting line */}
-          <motion.path
+          <m.path
             d="M0,28 Q30,25 50,30 Q70,35 100,32"
             stroke="var(--color-terracotta)"
             strokeWidth="0.12"
@@ -98,7 +98,7 @@ export default function PageDecorations() {
           />
 
           {/* About → Portfolio connecting line */}
-          <motion.path
+          <m.path
             d="M100,50 Q75,48 50,52 Q25,56 0,53"
             stroke="var(--color-sage)"
             strokeWidth="0.1"
@@ -108,7 +108,7 @@ export default function PageDecorations() {
           />
 
           {/* Portfolio → Contact connecting line */}
-          <motion.path
+          <m.path
             d="M0,72 Q25,68 50,70 Q75,72 100,68"
             stroke="var(--color-orange)"
             strokeWidth="0.12"
@@ -118,7 +118,7 @@ export default function PageDecorations() {
           />
 
           {/* Extra decorative swooping line */}
-          <motion.path
+          <m.path
             d="M0,90 C20,85 40,92 60,88 S80,94 100,90"
             stroke="var(--color-coral)"
             strokeWidth="0.08"
@@ -132,7 +132,7 @@ export default function PageDecorations() {
         </svg>
 
         {/* Animated geometric shapes */}
-        <motion.div
+        <m.div
           className="absolute w-16 h-16 border border-orange/10 rounded-lg"
           style={{ top: '20%', left: '5%' }}
           animate={{
@@ -144,7 +144,7 @@ export default function PageDecorations() {
             scale: { duration: 8, repeat: Infinity, ease: 'easeInOut' },
           }}
         />
-        <motion.div
+        <m.div
           className="absolute w-12 h-12 border border-terracotta/10 rounded-full"
           style={{ top: '50%', right: '8%' }}
           animate={{
@@ -156,7 +156,7 @@ export default function PageDecorations() {
             y: { duration: 6, repeat: Infinity, ease: 'easeInOut' },
           }}
         />
-        <motion.div
+        <m.div
           className="absolute w-8 h-8 border border-sage/15"
           style={{ top: '75%', left: '12%', borderRadius: '30% 70% 70% 30% / 30% 30% 70% 70%' }}
           animate={{

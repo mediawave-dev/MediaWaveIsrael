@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
-const SITE_URL = 'https://mediawaveisrael.com'
+const SITE_URL = 'https://mediawave.co.il'
 
 // Parse blog posts from TypeScript source
 function parseBlogPosts() {
@@ -60,9 +60,24 @@ function parseBlogPosts() {
 function generateSitemap(posts) {
   const today = new Date().toISOString().split('T')[0]
 
+  const servicePages = [
+    { slug: 'building-websites', title: 'בניית אתרים' },
+    { slug: 'landing-pages', title: 'דפי נחיתה' },
+    { slug: 'seo-promotion', title: 'קידום אורגני SEO' },
+    { slug: 'chatbots', title: 'צ׳אטבוטים חכמים' },
+    { slug: 'video-editing', title: 'עריכת וידאו' },
+    { slug: 'memory-videos', title: 'סרטוני זיכרונות' },
+  ]
+
   const staticPages = [
     { loc: '/', lastmod: today, changefreq: 'weekly', priority: '1.0' },
     { loc: '/blog', lastmod: today, changefreq: 'weekly', priority: '0.8' },
+    ...servicePages.map((s) => ({
+      loc: `/services/${s.slug}`,
+      lastmod: today,
+      changefreq: 'monthly',
+      priority: '0.8',
+    })),
     { loc: '/terms', lastmod: '2026-01-01', changefreq: 'yearly', priority: '0.3' },
     { loc: '/privacy', lastmod: '2026-01-01', changefreq: 'yearly', priority: '0.3' },
   ]
