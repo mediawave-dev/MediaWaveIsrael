@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { m, AnimatePresence } from 'framer-motion'
 import { useNavigate, useLocation } from 'react-router-dom'
 import Logo from '../ui/Logo'
 import { headerLinks } from '../../config/navigation'
@@ -135,34 +134,28 @@ export default function Header() {
               aria-expanded={isMobileMenuOpen}
             >
               <div className="relative w-6 h-5">
-                <m.span
-                  className="absolute right-0 h-0.5 bg-white rounded-full transition-colors duration-300"
-                  initial={false}
-                  animate={{
-                    width: isMobileMenuOpen ? 24 : 24,
+                <span
+                  className="absolute right-0 h-0.5 bg-white rounded-full transition-all duration-300"
+                  style={{
+                    width: 24,
                     top: isMobileMenuOpen ? 10 : 0,
-                    rotate: isMobileMenuOpen ? 45 : 0,
+                    transform: isMobileMenuOpen ? 'rotate(45deg)' : 'rotate(0)',
                   }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 />
-                <m.span
-                  className="absolute right-0 top-[10px] h-0.5 bg-white rounded-full transition-colors duration-300"
-                  initial={false}
-                  animate={{
+                <span
+                  className="absolute right-0 top-[10px] h-0.5 bg-white rounded-full transition-all duration-200"
+                  style={{
                     width: isMobileMenuOpen ? 0 : 18,
                     opacity: isMobileMenuOpen ? 0 : 1,
                   }}
-                  transition={{ duration: 0.2 }}
                 />
-                <m.span
-                  className="absolute right-0 h-0.5 bg-white rounded-full transition-colors duration-300"
-                  initial={false}
-                  animate={{
+                <span
+                  className="absolute right-0 h-0.5 bg-white rounded-full transition-all duration-300"
+                  style={{
                     width: isMobileMenuOpen ? 24 : 12,
                     top: isMobileMenuOpen ? 10 : 20,
-                    rotate: isMobileMenuOpen ? -45 : 0,
+                    transform: isMobileMenuOpen ? 'rotate(-45deg)' : 'rotate(0)',
                   }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 />
               </div>
             </button>
@@ -170,101 +163,81 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <>
-            {/* Backdrop */}
-            <m.div
-              className="fixed inset-0 bg-brown-dark/20 backdrop-blur-sm z-40 md:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsMobileMenuOpen(false)}
-            />
+      {/* Mobile Menu Overlay — CSS transitions instead of framer-motion */}
+      {/* Backdrop */}
+      <div
+        className={`fixed inset-0 bg-brown-dark/20 backdrop-blur-sm z-40 md:hidden mobile-menu-backdrop ${isMobileMenuOpen ? 'is-open' : ''}`}
+        onClick={() => setIsMobileMenuOpen(false)}
+      />
 
-            {/* Mobile Menu Panel - slides from right (RTL) */}
-            <m.div
-              className="fixed top-0 right-0 bottom-0 w-[80%] max-w-sm bg-cream z-50 md:hidden shadow-lg"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+      {/* Mobile Menu Panel */}
+      <div
+        className={`fixed top-0 right-0 bottom-0 w-[80%] max-w-sm bg-cream z-50 md:hidden shadow-lg mobile-menu-panel ${isMobileMenuOpen ? 'is-open' : ''}`}
+      >
+        {/* Decorative watercolor blobs */}
+        <div className="absolute top-20 -left-10 w-40 h-40 watercolor-blob watercolor-orange opacity-30" />
+        <div className="absolute bottom-40 right-10 w-32 h-32 watercolor-blob watercolor-terracotta opacity-20" />
+
+        <div className="relative h-full flex flex-col p-6 pt-20">
+          {/* Close button */}
+          <button
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="absolute top-5 left-5 w-11 h-11 flex items-center justify-center text-brown hover:text-orange transition-colors"
+            aria-label="סגור תפריט"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+
+          {/* Logo in mobile menu - smaller */}
+          <div className="mb-8 max-w-40">
+            <Logo variant="mobile" />
+          </div>
+
+          {/* Navigation Links */}
+          <nav className="flex flex-col gap-5">
+            {headerLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="text-2xl text-brown hover:text-orange transition-colors duration-300 min-h-11 flex items-center"
+                onClick={(e) => {
+                  handleNavClick(e, link.href)
+                  setIsMobileMenuOpen(false)
+                }}
+              >
+                {link.label}
+              </a>
+            ))}
+
+            {/* CTA Link - same style with arrow */}
+            <a
+              href="#contact"
+              className="text-2xl text-orange font-semibold hover:text-orange-dark transition-colors duration-300 min-h-11 flex items-center gap-2 group"
+              onClick={(e) => {
+                handleNavClick(e, '#contact')
+                setIsMobileMenuOpen(false)
+              }}
             >
-              {/* Decorative watercolor blobs */}
-              <div className="absolute top-20 -left-10 w-40 h-40 watercolor-blob watercolor-orange opacity-30" />
-              <div className="absolute bottom-40 right-10 w-32 h-32 watercolor-blob watercolor-terracotta opacity-20" />
+              בואו נדבר
+              <span
+                className="inline-block"
+                style={{ animation: 'heroArrowBounce 1.5s infinite' }}
+              >
+                ←
+              </span>
+            </a>
+          </nav>
 
-              <div className="relative h-full flex flex-col p-6 pt-20">
-                {/* Close button */}
-                <button
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="absolute top-5 left-5 w-11 h-11 flex items-center justify-center text-brown hover:text-orange transition-colors"
-                  aria-label="סגור תפריט"
-                >
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-
-                {/* Logo in mobile menu - smaller */}
-                <div className="mb-8 max-w-40">
-                  <Logo variant="mobile" />
-                </div>
-
-                {/* Navigation Links */}
-                <nav className="flex flex-col gap-5">
-                  {headerLinks.map((link, index) => (
-                    <m.a
-                      key={link.href}
-                      href={link.href}
-                      className="text-2xl text-brown hover:text-orange transition-colors duration-300 min-h-11 flex items-center"
-                      onClick={(e) => {
-                        handleNavClick(e, link.href)
-                        setIsMobileMenuOpen(false)
-                      }}
-                      initial={{ opacity: 0, x: 30 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.1 + 0.2 }}
-                    >
-                      {link.label}
-                    </m.a>
-                  ))}
-
-                  {/* CTA Link - same style with arrow */}
-                  <m.a
-                    href="#contact"
-                    className="text-2xl text-orange font-semibold hover:text-orange-dark transition-colors duration-300 min-h-11 flex items-center gap-2 group"
-                    onClick={(e) => {
-                      handleNavClick(e, '#contact')
-                      setIsMobileMenuOpen(false)
-                    }}
-                    initial={{ opacity: 0, x: 30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.4 }}
-                  >
-                    בואו נדבר
-                    <m.span
-                      className="inline-block"
-                      animate={{ x: [0, -4, 0] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
-                    >
-                      ←
-                    </m.span>
-                  </m.a>
-                </nav>
-
-                {/* Contact info - pushed to bottom */}
-                <div className="mt-auto text-brown-light text-sm font-english space-y-1">
-                  <p>052-8731808</p>
-                  <p>mediawaveisrael@gmail.com</p>
-                </div>
-              </div>
-            </m.div>
-          </>
-        )}
-      </AnimatePresence>
+          {/* Contact info - pushed to bottom */}
+          <div className="mt-auto text-brown-light text-sm font-english space-y-1">
+            <p>052-8731808</p>
+            <p>mediawaveisrael@gmail.com</p>
+          </div>
+        </div>
+      </div>
     </>
   )
 }

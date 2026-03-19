@@ -101,34 +101,27 @@ async function prerender() {
     })
 
     await page.goto(`http://localhost:${PORT}${route}`, {
-      waitUntil: 'networkidle0',
+      waitUntil: 'domcontentloaded',
       timeout: 30000,
     })
 
-    // Wait for React to mount and render content
+    // Wait for React to mount and render above-fold content only.
+    // Don't wait for lazy sections — we WANT Suspense fallbacks in the HTML
+    // so React doesn't need to load all lazy chunks during hydration.
     await page.waitForSelector('#root > *', { timeout: 10000 })
-
-    // Small extra wait for animations/lazy components to settle
-    await new Promise((r) => setTimeout(r, 1500))
+    await new Promise((r) => setTimeout(r, 500))
 
     // Get the full rendered HTML
     let html = await page.content()
 
-    // Remove the page loader (already rendered, not needed in static HTML)
-    html = html.replace(/<div id="page-loader"[\s\S]*?<\/div>\s*/, '')
+    // Remove ALL Puppeteer-injected modulepreloads (have as="script").
+    // These cause the browser to eagerly download ALL lazy chunks, killing TBT.
+    // Keep only Vite's original modulepreloads (react-vendor, router) which lack as="script".
+    html = html.replace(/<link[^>]*rel="modulepreload"[^>]*as="script"[^>]*>/gi, '')
 
-    // Remove the static header placeholder (React header is now in the HTML)
-    html = html.replace(/<header id="static-header"[\s\S]*?<\/header>\s*/, '')
-
-    // Remove modulepreload for heavy chunks that were dynamically injected by Vite/React.
-    // These cause the browser to eagerly download MB of code (sanity-studio, lottie, etc.)
-    // competing with the CSS and blocking FCP. Let the browser load them on demand.
-    // Only remove studio-related chunks (4.2MB+) that are NEVER needed on the homepage.
-    // Keep lottie, framer-motion, sanity-client, section chunks — they prevent long JS tasks.
-    const heavyChunks = ['sanity-studio', 'VideoPlayer', 'StudioPage', 'SanityVision', 'lottie', 'LottieIcon']
-    for (const chunk of heavyChunks) {
-      html = html.replace(new RegExp(`<link[^>]*modulepreload[^>]*${chunk}[^>]*>`, 'gi'), '')
-    }
+    // Remove the static hero — prerendered HTML already has React's Hero content.
+    // Keeping both causes double-render → LCP regression from React hydration repaint.
+    html = html.replace(/<div id="static-hero"[\s\S]*?<\/div>\s*(?=\s*<div id="root">)/i, '')
 
     // Write the prerendered HTML
     const outPath = route === '/'

@@ -659,6 +659,54 @@ section[id] {
 }
 
 /* ============================================
+   HERO CSS ANIMATIONS (replaces framer-motion for initial load)
+   ============================================ */
+
+@keyframes heroSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroArrowBounce {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(-4px); }
+}
+
+@keyframes heroShine {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+@keyframes heroBreathing {
+  0%, 100% { transform: scale(1); opacity: 0; }
+  50%      { transform: scale(1.2); opacity: 0.15; }
+}
+
+/* Mobile menu CSS transitions */
+.mobile-menu-panel {
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mobile-menu-panel.is-open {
+  transform: translateX(0);
+}
+.mobile-menu-backdrop {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.mobile-menu-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Reduced motion: disable hero animations */
+@media (prefers-reduced-motion: reduce) {
+  .hero-animate { animation: none !important; }
+  .mobile-menu-panel { transition: none; }
+}
+
+/* ============================================
    RESPONSIVE IMPROVEMENTS
    ============================================ */
 

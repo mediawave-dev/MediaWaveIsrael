@@ -13,18 +13,11 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          // Split heavy animation libs from main bundle for parallel loading
-          'framer-motion': ['framer-motion'],
-          'lottie': ['lottie-react'],
           // Split React core
           'react-vendor': ['react', 'react-dom'],
           'router': ['react-router-dom'],
           // Directus SDK
           'directus-sdk': ['@directus/sdk'],
-          // Sanity client libs (small, used on public pages)
-          'sanity-client': ['@sanity/client', '@sanity/image-url', '@portabletext/react'],
-          // Sanity Studio (large, lazy-loaded only on /studio route)
-          'sanity-studio': ['sanity'],
         },
       },
     },

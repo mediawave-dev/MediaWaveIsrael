@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { Layout } from './components/layout'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import LeadModal from './components/LeadModal'
+const LeadModal = lazy(() => import('./components/LeadModal'))
 import { MotionProvider } from './components/MotionProvider'
 import SEO from './components/SEO'
 
@@ -89,7 +89,7 @@ function App() {
           {/* All other routes — wrapped in Layout */}
           <Route path="*" element={
             <Layout>
-              <LeadModal />
+              <Suspense fallback={null}><LeadModal /></Suspense>
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/blog" element={<Suspense fallback={<SectionFallback />}><Blog /></Suspense>} />

@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
-import { m, useScroll, useTransform } from 'framer-motion'
+import { useState, useEffect } from 'react'
 
 // Words to cycle through with typewriter effect
 const typewriterWords = ['אתרים', 'דפי נחיתה', "צ'אטבוטים"]
@@ -21,13 +20,13 @@ export default function Hero() {
     return () => mediaQuery.removeEventListener('change', handleChange)
   }, [])
 
-  const containerRef = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end start'],
-  })
-
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0])
+  // Remove static hero shell once React mounts (LCP optimization)
+  useEffect(() => {
+    const staticHero = document.getElementById('static-hero')
+    if (staticHero) {
+      staticHero.remove()
+    }
+  }, [])
 
   // Typewriter effect - disabled when reduced motion is preferred
   useEffect(() => {
@@ -63,9 +62,10 @@ export default function Hero() {
     return () => clearTimeout(timeout)
   }, [displayText, isDeleting, currentWordIndex, prefersReducedMotion])
 
+  const anim = prefersReducedMotion ? '' : 'hero-animate'
+
   return (
     <section
-      ref={containerRef}
       id="hero"
       aria-label="ראשי"
       className="relative min-h-screen-dvh flex items-center justify-center overflow-hidden"
@@ -109,18 +109,15 @@ export default function Hero() {
       />
 
       {/* ===== LAYER 3: Content (z-[2]) ===== */}
-      <m.div
-        className="relative z-[2] container px-4 sm:px-6 pt-40 pb-12 md:pt-48 md:pb-32"
-        style={{ opacity }}
-      >
+      <div className="relative z-[2] container px-4 sm:px-6 pt-40 pb-12 md:pt-48 md:pb-32">
         <div className="max-w-4xl mx-auto text-center">
           {/* Main Headline */}
-          <m.h1
-            className="text-6xl md:text-[11rem] lg:text-[14rem] font-body leading-none mb-4 md:mb-8"
-            style={{ textShadow: '0 3px 15px rgba(0,0,0,0.9)' }}
-            initial={{ opacity: 1, transform: prefersReducedMotion ? 'translateY(0px)' : 'translateY(20px)' }}
-            animate={{ opacity: 1, transform: 'translateY(0px)' }}
-            transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.8, delay: 0.1 }}
+          <h1
+            className={`text-6xl md:text-[11rem] lg:text-[14rem] font-body leading-none mb-4 md:mb-8 ${anim}`}
+            style={{
+              textShadow: '0 3px 15px rgba(0,0,0,0.9)',
+              animation: prefersReducedMotion ? 'none' : 'heroSlideUp 0.8s ease-out 0.1s both',
+            }}
           >
             <span className="block text-white mb-2 md:mb-4">העסק שלכם</span>
             <span
@@ -129,15 +126,12 @@ export default function Hero() {
             >
               המומחיות שלנו
             </span>
-          </m.h1>
+          </h1>
 
           {/* Typewriter Section */}
-          <m.div
+          <div
             className="text-2xl md:text-4xl lg:text-5xl text-white mb-2 md:mb-4 min-h-[1.4em]"
             style={{ textShadow: '0 2px 10px rgba(0,0,0,0.8)' }}
-            initial={{ opacity: 1 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
           >
             <span>בניית </span>
             <span className="text-orange font-bold">
@@ -145,66 +139,58 @@ export default function Hero() {
               <span className="animate-pulse">|</span>
             </span>
             <span> מקצועיים</span>
-          </m.div>
+          </div>
 
           {/* Subtitle */}
-          <m.p
-            className="hidden md:block text-xl md:text-2xl lg:text-3xl text-white/80 mb-6 md:mb-10 max-w-2xl mx-auto px-6 md:px-0 leading-relaxed"
-            style={{ textShadow: '0 2px 8px rgba(0,0,0,0.7)' }}
-            initial={{ opacity: 0, transform: 'translateY(20px)' }}
-            animate={{ opacity: 1, transform: 'translateY(0px)' }}
-            transition={{ duration: 0.6, delay: 0.4 }}
+          <p
+            className={`hidden md:block text-xl md:text-2xl lg:text-3xl text-white/80 mb-6 md:mb-10 max-w-2xl mx-auto px-6 md:px-0 leading-relaxed ${anim}`}
+            style={{
+              textShadow: '0 2px 8px rgba(0,0,0,0.7)',
+              animation: prefersReducedMotion ? 'none' : 'heroSlideUp 0.6s ease-out 0.4s both',
+            }}
           >
             עיצוב ופיתוח אתרים מקצועיים לעסקים קטנים ובינוניים.
             <br className="hidden md:block" />
             <span className="md:hidden"> </span>
             עם גישה אישית וליווי צמוד בכל שלב.
-          </m.p>
+          </p>
 
           {/* CTA Buttons */}
-          <m.div
-            className="flex flex-col md:flex-row gap-3 md:gap-5 justify-center mb-8 md:mb-16 px-2 md:px-0"
-            initial={{ opacity: 0, transform: 'translateY(20px)' }}
-            animate={{ opacity: 1, transform: 'translateY(0px)' }}
-            transition={{ duration: 0.6, delay: 0.5 }}
+          <div
+            className={`flex flex-col md:flex-row gap-3 md:gap-5 justify-center mb-8 md:mb-16 px-2 md:px-0 ${anim}`}
+            style={{
+              animation: prefersReducedMotion ? 'none' : 'heroSlideUp 0.6s ease-out 0.5s both',
+            }}
           >
-            <m.a
+            <a
               href="#contact"
-              className="group relative overflow-hidden bg-orange hover:bg-orange-dark text-base md:text-2xl font-semibold py-3 px-8 md:py-4 md:px-10 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 w-full md:w-auto text-center focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="group relative overflow-hidden bg-orange hover:bg-orange-dark text-base md:text-2xl font-semibold py-3 px-8 md:py-4 md:px-10 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 w-full md:w-auto text-center focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2 focus-visible:ring-offset-black hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98]"
               style={{ color: '#1e3a5f' }}
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
             >
               {/* Shine effect */}
-              <m.span
-                className="absolute inset-0 bg-gradient-to-l from-transparent via-white/30 to-transparent -translate-x-full"
-                animate={{ x: ['calc(-100%)', 'calc(200%)'] }}
-                transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+              <span
+                className="absolute inset-0 bg-gradient-to-l from-transparent via-white/30 to-transparent"
+                style={{ animation: 'heroShine 2s infinite 3s' }}
               />
               <span className="relative z-10 flex items-center justify-center gap-2">
                 בואו נדבר על הפרויקט שלכם
-                <m.span
-                  animate={{ x: [0, -4, 0] }}
-                  transition={{ duration: 1.5, repeat: Infinity }}
-                >
+                <span style={{ animation: 'heroArrowBounce 1.5s infinite', display: 'inline-block' }}>
                   ←
-                </m.span>
+                </span>
               </span>
-            </m.a>
+            </a>
 
-            <m.a
+            <a
               href="#services"
-              className="border-2 border-white hover:bg-white hover:text-brown-dark text-white text-base md:text-2xl font-semibold py-3 px-8 md:py-4 md:px-10 rounded-full transition-all duration-300 w-full md:w-auto text-center focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              className="border-2 border-white hover:bg-white hover:text-brown-dark text-white text-base md:text-2xl font-semibold py-3 px-8 md:py-4 md:px-10 rounded-full transition-all duration-300 w-full md:w-auto text-center focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98]"
             >
               לשירותים שלנו
-            </m.a>
-          </m.div>
+            </a>
+          </div>
 
 
         </div>
-      </m.div>
+      </div>
 
     </section>
   )
