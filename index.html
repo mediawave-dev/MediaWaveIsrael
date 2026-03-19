@@ -58,8 +58,8 @@
     <!-- Preload hero poster — this is the LCP element -->
     <link rel="preload" href="/images/hero-poster.webp" as="image" type="image/webp" fetchpriority="high" />
 
-    <!-- Logo preload (not LCP, lower priority) -->
-    <link rel="preload" href="/images/logo.webp" as="image" type="image/webp" />
+    <!-- Logo preload — this is the LCP element -->
+    <link rel="preload" href="/images/logo-mediawave.webp" as="image" type="image/webp" fetchpriority="high" />
 
     <!-- Video loads lazily via <video preload="none"> — no preload needed -->
 
@@ -208,10 +208,11 @@
       <header id="static-header" style="position:absolute;top:0;right:0;left:0;z-index:2;padding:0.75rem 0;">
         <div style="max-width:1280px;margin:0 auto;padding:0 1rem;">
           <img
-            src="/images/logo.webp"
+            src="/images/logo-mediawave.webp"
             alt=""
-            width="320"
-            height="144"
+            width="500"
+            height="500"
+            fetchpriority="high"
             decoding="async"
             style="height:8rem;width:auto;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 2px 12px rgba(0,0,0,0.5));"
           />
