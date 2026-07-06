@@ -35,6 +35,20 @@ const SectionFallback = ({ height = '50vh' }: { height?: string }) => (
 )
 
 // Home page with all sections - each in separate Suspense for progressive rendering
+const homeFaqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    { '@type': 'Question', name: 'מה כוללת חבילת הפיתוח ובמה היא שונה מהשוק?', acceptedAnswer: { '@type': 'Answer', text: 'אנחנו בונים עבורך תשתית עבודה מלאה, לא רק דף באינטרנט. יש לנו שלוש חבילות מותאמות — מדף נחיתה ועד פרויקט מורכב — כל אחת כוללת עיצוב מותאם אישית, רספונסיביות מלאה, וחיבור ל-WhatsApp וטופסי לידים חכמים.' } },
+    { '@type': 'Question', name: 'האם יש דמי מנוי חודשיים?', acceptedAnswer: { '@type': 'Answer', text: 'בניגוד להרבה חברות בשוק, אצלנו האתר בבעלותכם המלאה. אין שכירות חודשית ואין אותיות קטנות. אתם משלמים פעם אחת על הפיתוח, וזהו.' } },
+    { '@type': 'Question', name: 'כמה זמן לוקח עד שהאתר באוויר?', acceptedAnswer: { '@type': 'Answer', text: 'אתר בסיסי מוכן תוך 2-3 שבועות, ואתרים מורכבים יותר תוך 4-6 שבועות. אם כל החומרים מוכנים אצלכם, אנחנו יודעים לרוץ אפילו מהר יותר.' } },
+    { '@type': 'Question', name: 'האם האתר יופיע בגוגל ובבינה מלאכותית?', acceptedAnswer: { '@type': 'Answer', text: 'חד משמעית כן. כל אתר עובר אופטימיזציה למנועי חיפוש (SEO) וגם מותאם למנועי התשובות החדשים (GEO) כמו ChatGPT ו-Perplexity.' } },
+    { '@type': 'Question', name: 'האם האתר ייראה טוב בטלפון?', acceptedAnswer: { '@type': 'Answer', text: 'היום בונים קודם כל למובייל. האתר שלכם יהיה רספונסיבי ב-100%, ייראה מדהים ויעבוד מושלם בכל מכשיר.' } },
+    { '@type': 'Question', name: 'מה לגבי אבטחה ופרטיות?', acceptedAnswer: { '@type': 'Answer', text: 'כל אתר מגיע עם תעודת SSL, הגנות בסיסיות נגד פריצות ועמידה בתקני פרטיות, כדי שהגולשים שלכם ירגישו בטוחים להשאיר פרטים.' } },
+    { '@type': 'Question', name: 'איך מתחילים? מה השלב הראשון?', acceptedAnswer: { '@type': 'Answer', text: 'קובעים שיחת אפיון קצרה ללא התחייבות. נבין מה המטרות שלכם, נתאים את החבילה המתאימה, וברגע שיוצאים לדרך אנחנו לוקחים את המושכות ומובילים אתכם עד להשקה.' } },
+  ],
+}
+
 function HomePage() {
   return (
     <>
@@ -42,6 +56,10 @@ function HomePage() {
         title="MediaWave — פיתוח אתרים מותאם אישית | בנו את הנוכחות הדיגיטלית שלכם"
         description="שירותי פיתוח ועיצוב אתרים מקצועיים לעסקים קטנים ובינוניים. אתרי תדמית, דפי נחיתה ממירים, אופטימיזציה למובייל ו-SEO. יותר פניות, יותר מכירות, יותר הצלחה."
         canonical="/"
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFaqSchema) }}
       />
       {/* Hero Section - loads immediately (above fold, LCP critical) */}
       <Hero />

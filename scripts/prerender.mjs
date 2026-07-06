@@ -32,6 +32,9 @@ const ROUTES = [
   '/blog/landing-page-guide-for-small-business',
   '/blog/seo-basics-for-small-business-2026',
   '/blog/chatbot-for-business-whatsapp-website',
+  '/blog/common-website-mistakes-small-business',
+  '/blog/what-is-responsive-website-2026',
+  '/blog/increase-website-leads-tips',
   '/terms',
   '/privacy',
 ]

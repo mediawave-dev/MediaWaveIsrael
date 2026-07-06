@@ -5,7 +5,7 @@
     <link>https://mediawave.co.il/blog</link>
     <description>טיפים, מדריכים ותובנות מעולם הפיתוח והעיצוב הדיגיטלי</description>
     <language>he</language>
-    <lastBuildDate>Thu, 19 Mar 2026 07:36:03 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 20 Apr 2026 08:50:53 GMT</lastBuildDate>
     <atom:link href="https://mediawave.co.il/feed.xml" rel="self" type="application/rss+xml"/>
 
     <item>
@@ -78,6 +78,42 @@
       <category>צ׳אטבוטים</category>
       <category>אוטומציה</category>
       <category>שירות לקוחות</category>
+    </item>
+
+    <item>
+      <title>5 טעויות נפוצות באתרי עסקים קטנים (ואיך לתקן אותן)</title>
+      <link>https://mediawave.co.il/blog/common-website-mistakes-small-business</link>
+      <guid isPermaLink="true">https://mediawave.co.il/blog/common-website-mistakes-small-business</guid>
+      <pubDate>Sun, 22 Mar 2026 00:00:00 GMT</pubDate>
+      <description>יש אתרים שעובדים ויש אתרים שסתם קיימים. ההבדל בין השניים הוא לא תמיד עניין של תקציב. לפעמים זה טעויות קטנות שקל לתקן.</description>
+      <author>mediawaveisrael@gmail.com (MediaWave)</author>
+      <category>בניית אתרים</category>
+      <category>טיפים</category>
+      <category>טעויות נפוצות</category>
+    </item>
+
+    <item>
+      <title>מה זה אתר רספונסיבי ולמה העסק שלכם חייב אחד</title>
+      <link>https://mediawave.co.il/blog/what-is-responsive-website-2026</link>
+      <guid isPermaLink="true">https://mediawave.co.il/blog/what-is-responsive-website-2026</guid>
+      <pubDate>Wed, 25 Mar 2026 00:00:00 GMT</pubDate>
+      <description>אם פעם נכנסתם לאתר מהטלפון והייתם צריכים לזום כדי לקרוא את הטקסט, זה אומר שהאתר לא רספונסיבי. הנה למה זה חשוב.</description>
+      <author>mediawaveisrael@gmail.com (MediaWave)</author>
+      <category>בניית אתרים</category>
+      <category>מובייל</category>
+      <category>עיצוב רספונסיבי</category>
+    </item>
+
+    <item>
+      <title>איך להגדיל את כמות הפניות מהאתר: 7 טיפים שעובדים</title>
+      <link>https://mediawave.co.il/blog/increase-website-leads-tips</link>
+      <guid isPermaLink="true">https://mediawave.co.il/blog/increase-website-leads-tips</guid>
+      <pubDate>Sat, 28 Mar 2026 00:00:00 GMT</pubDate>
+      <description>יש לכם אתר, יש כניסות, אבל הטלפון לא מצלצל. הבעיה היא לרוב לא שאין תנועה. הבעיה היא שהאתר לא הופך מבקרים לפניות.</description>
+      <author>mediawaveisrael@gmail.com (MediaWave)</author>
+      <category>שיווק דיגיטלי</category>
+      <category>לידים</category>
+      <category>עסקים קטנים</category>
     </item>
   </channel>
 </rss>

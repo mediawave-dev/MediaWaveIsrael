@@ -1,7 +1,5 @@
-import { m } from 'framer-motion'
-
-// New logo from public folder - transparent background
-const logoImage = '/images/logo-mediawave-removebg-preview.png'
+// New logo from public folder - WebP for performance
+const logoImage = '/images/logo-mediawave.webp'
 
 interface LogoProps {
   /** Size variant */
@@ -39,21 +37,16 @@ export default function Logo({
   const sizeConfig = sizes[variant]
 
   return (
-    <m.a
+    <a
       href="#"
       className={`group flex items-center relative ${className}`}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
     >
       {/* Logo image with glow effect on hover */}
-      <m.div
+      <div
         className={`relative ${sizeConfig.container} transition-all duration-500 ${variant === 'header' && isScrolled ? 'scale-[2.5] origin-right translate-y-2' : ''}`}
       >
         {/* Glow effect behind logo */}
-        <m.div
+        <div
           className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           style={{
             background: 'radial-gradient(circle, rgba(125, 211, 252, 0.35) 0%, transparent 70%)',
@@ -63,7 +56,7 @@ export default function Logo({
         />
 
         {/* Logo image - white in header, original colors elsewhere */}
-        <m.img
+        <img
           src={logoImage}
           alt="MediaWave Israel - בניית אתרים מקצועית"
           className={`${sizeConfig.container} w-auto object-contain relative z-10 transition-all duration-500`}
@@ -73,18 +66,18 @@ export default function Logo({
               : 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.15))'
           }}
           loading={variant === 'header' ? 'eager' : 'lazy'}
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
+          fetchPriority={variant === 'header' ? 'high' : 'auto'}
+          width={500}
+          height={500}
         />
-      </m.div>
+      </div>
 
       {/* Decorative blob behind on hover */}
-      <m.div
+      <div
         className="absolute -z-10 w-16 h-16 bg-orange/10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         style={{ left: '-8px', top: '-8px' }}
       />
-    </m.a>
+    </a>
   )
 }
 
@@ -156,13 +149,11 @@ export function LogoText({
   }
 
   return (
-    <m.a
+    <a
       href="#"
       className={`font-english-display ${sizeClasses[size]} text-brown-dark hover:text-orange transition-colors duration-300 ${className}`}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
     >
       MediaWave
-    </m.a>
+    </a>
   )
 }
