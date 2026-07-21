@@ -1,9 +1,51 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+import { useTina, tinaField } from 'tinacms/dist/react'
+import heroContent from '../../../content/hero/hero.json'
 
-// Words to cycle through with typewriter effect
-const typewriterWords = ['אתרים', 'דפי נחיתה', "צ'אטבוטים"]
+// ---------------------------------------------------------------------------
+// ניסוי TinaCMS: תוכן הסקשן מגיע מ-content/hero/hero.json.
+// בגלישה רגילה — הטקסטים נטענים סטטית מהקובץ (אפס תלות בשרת).
+// בתוך ממשק העריכה (/admin) — useTina מזרים עדכונים חיים תוך כדי הקלדה,
+// ו-tinaField מאפשר קליק על אלמנט בעמוד כדי לקפוץ לשדה הנכון.
+// ---------------------------------------------------------------------------
+
+const heroQuery = `
+  query Hero($relativePath: String!) {
+    hero(relativePath: $relativePath) {
+      headlineLine1
+      headlineLine2
+      typewriterPrefix
+      typewriterWords
+      typewriterSuffix
+      subtitleLine1
+      subtitleLine2
+      primaryCta { label href }
+      secondaryCta { label href }
+    }
+  }
+`
+
+// אובייקטים יציבים ברמת המודול — חובה! יצירה שלהם בתוך הקומפוננטה
+// גורמת ללולאת רינדור אינסופית (useTina מגיב לשינוי זהות של data).
+const heroVariables = { relativePath: 'hero.json' }
+const heroInitialData = { hero: heroContent }
+const fallbackWords = ['אתרים']
 
 export default function Hero() {
+  const { data } = useTina({
+    query: heroQuery,
+    variables: heroVariables,
+    data: heroInitialData,
+  })
+  const hero = data.hero
+
+  const typewriterWords = useMemo(() => {
+    const words = (hero.typewriterWords ?? []).filter(
+      (w): w is string => typeof w === 'string' && w.length > 0
+    )
+    return words.length > 0 ? words : fallbackWords
+  }, [hero.typewriterWords])
+
   const [currentWordIndex, setCurrentWordIndex] = useState(0)
   const [displayText, setDisplayText] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
@@ -28,15 +70,23 @@ export default function Hero() {
     }
   }, [])
 
+  // Reset typewriter when the word list changes (e.g. edited in Tina)
+  useEffect(() => {
+    setCurrentWordIndex(0)
+    setDisplayText('')
+    setIsDeleting(false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [typewriterWords.join('|')])
+
   // Typewriter effect - disabled when reduced motion is preferred
   useEffect(() => {
     // If reduced motion is preferred, show full first word without animation
     if (prefersReducedMotion) {
-      setDisplayText(typewriterWords[0])
+      setDisplayText(typewriterWords[0] ?? '')
       return
     }
 
-    const currentWord = typewriterWords[currentWordIndex]
+    const currentWord = typewriterWords[currentWordIndex % typewriterWords.length] ?? ''
     const typeSpeed = isDeleting ? 80 : 120
     const pauseTime = 2000
 
@@ -60,7 +110,7 @@ export default function Hero() {
     }, typeSpeed)
 
     return () => clearTimeout(timeout)
-  }, [displayText, isDeleting, currentWordIndex, prefersReducedMotion])
+  }, [displayText, isDeleting, currentWordIndex, prefersReducedMotion, typewriterWords])
 
   const anim = prefersReducedMotion ? '' : 'hero-animate'
 
@@ -119,12 +169,18 @@ export default function Hero() {
               animation: prefersReducedMotion ? 'none' : 'heroSlideUp 0.8s ease-out 0.1s both',
             }}
           >
-            <span className="block text-white mb-2 md:mb-4">העסק שלכם</span>
+            <span
+              className="block text-white mb-2 md:mb-4"
+              data-tina-field={tinaField(hero, 'headlineLine1')}
+            >
+              {hero.headlineLine1}
+            </span>
             <span
               className="inline-block text-white"
               style={{ borderBottom: '3px solid #7DD3FC', paddingBottom: '8px' }}
+              data-tina-field={tinaField(hero, 'headlineLine2')}
             >
-              המומחיות שלנו
+              {hero.headlineLine2}
             </span>
           </h1>
 
@@ -132,13 +188,14 @@ export default function Hero() {
           <div
             className="text-2xl md:text-4xl lg:text-5xl text-white mb-2 md:mb-4 min-h-[1.4em]"
             style={{ textShadow: '0 2px 10px rgba(0,0,0,0.8)' }}
+            data-tina-field={tinaField(hero, 'typewriterWords')}
           >
-            <span>בניית </span>
+            <span>{hero.typewriterPrefix}</span>
             <span className="text-orange font-bold">
               {displayText}
               <span className="animate-pulse">|</span>
             </span>
-            <span> מקצועיים</span>
+            <span>{hero.typewriterSuffix}</span>
           </div>
 
           {/* Subtitle */}
@@ -148,11 +205,12 @@ export default function Hero() {
               textShadow: '0 2px 8px rgba(0,0,0,0.7)',
               animation: prefersReducedMotion ? 'none' : 'heroSlideUp 0.6s ease-out 0.4s both',
             }}
+            data-tina-field={tinaField(hero, 'subtitleLine1')}
           >
-            עיצוב ופיתוח אתרים מקצועיים לעסקים קטנים ובינוניים.
+            {hero.subtitleLine1}
             <br className="hidden md:block" />
             <span className="md:hidden"> </span>
-            עם גישה אישית וליווי צמוד בכל שלב.
+            {hero.subtitleLine2}
           </p>
 
           {/* CTA Buttons */}
@@ -163,7 +221,8 @@ export default function Hero() {
             }}
           >
             <a
-              href="#contact"
+              href={hero.primaryCta?.href ?? '#contact'}
+              data-tina-field={tinaField(hero, 'primaryCta')}
               className="group relative overflow-hidden bg-orange hover:bg-orange-dark text-base md:text-2xl font-semibold py-3 px-8 md:py-4 md:px-10 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 w-full md:w-auto text-center focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2 focus-visible:ring-offset-black hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98]"
               style={{ color: '#1e3a5f' }}
             >
@@ -173,7 +232,7 @@ export default function Hero() {
                 style={{ animation: 'heroShine 2s infinite 3s' }}
               />
               <span className="relative z-10 flex items-center justify-center gap-2">
-                בואו נדבר על הפרויקט שלכם
+                {hero.primaryCta?.label}
                 <span style={{ animation: 'heroArrowBounce 1.5s infinite', display: 'inline-block' }}>
                   ←
                 </span>
@@ -181,10 +240,11 @@ export default function Hero() {
             </a>
 
             <a
-              href="#services"
+              href={hero.secondaryCta?.href ?? '#services'}
+              data-tina-field={tinaField(hero, 'secondaryCta')}
               className="border-2 border-white hover:bg-white hover:text-brown-dark text-white text-base md:text-2xl font-semibold py-3 px-8 md:py-4 md:px-10 rounded-full transition-all duration-300 w-full md:w-auto text-center focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98]"
             >
-              לשירותים שלנו
+              {hero.secondaryCta?.label}
             </a>
           </div>
 

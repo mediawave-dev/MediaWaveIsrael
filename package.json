@@ -13,7 +13,9 @@
     "migrate:blog": "tsx scripts/migrate-blog.ts",
     "directus:up": "docker compose up -d",
     "directus:down": "docker compose down",
-    "directus:seed": "tsx scripts/seed-directus.ts"
+    "directus:seed": "tsx scripts/seed-directus.ts",
+    "tina": "tinacms dev -c \"vite\"",
+    "tina:build": "tinacms build"
   },
   "dependencies": {
     "@directus/sdk": "^21.1.0",
@@ -34,7 +36,8 @@
     "react-helmet-async": "^2.0.5",
     "react-router-dom": "^7.13.0",
     "sanity": "^3.99.0",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.1.18",
+    "tinacms": "^3.10.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
@@ -51,6 +54,10 @@
     "tsx": "^4.21.0",
     "typescript": "~5.6.2",
     "typescript-eslint": "^8.18.2",
-    "vite": "^6.0.5"
+    "vite": "^6.0.5",
+    "@tinacms/cli": "^2.5.5"
+  },
+  "overrides": {
+    "@ariakit/react": "0.4.32"
   }
 }
