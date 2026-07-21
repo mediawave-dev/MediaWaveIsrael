@@ -1,0 +1,20 @@
+fragment HeroParts on Hero {
+  __typename
+  headlineLine1
+  headlineLine2
+  typewriterPrefix
+  typewriterWords
+  typewriterSuffix
+  subtitleLine1
+  subtitleLine2
+  primaryCta {
+    __typename
+    label
+    href
+  }
+  secondaryCta {
+    __typename
+    label
+    href
+  }
+}

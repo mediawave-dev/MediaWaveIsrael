@@ -1,0 +1,17 @@
+{
+  "headlineLine1": "העסק שלכם",
+  "headlineLine2": "המומחיות שלנו",
+  "typewriterPrefix": "בניית ",
+  "typewriterWords": ["אתרים", "דפי נחיתה", "צ'אטבוטים"],
+  "typewriterSuffix": " מקצועיים",
+  "subtitleLine1": "עיצוב ופיתוח אתרים מקצועיים לעסקים קטנים ובינוניים.",
+  "subtitleLine2": "עם גישה אישית וליווי צמוד בכל שלב.",
+  "primaryCta": {
+    "label": "בואו נדבר על הפרויקט שלכם",
+    "href": "#contact"
+  },
+  "secondaryCta": {
+    "label": "לשירותים שלנו",
+    "href": "#services"
+  }
+}
