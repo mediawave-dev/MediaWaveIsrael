@@ -36,6 +36,8 @@ const States = import.meta.env.DEV ? lazy(() => import('./look/dev/States')) : n
 // site-director stage 3 prototype (dev only): the new hero and one chapter
 const Proto = import.meta.env.DEV ? lazy(() => import('./proto/Proto')) : null
 const ProtoC = import.meta.env.DEV ? lazy(() => import('./proto/ProtoC')) : null
+// Scroll film experiment (dev only, branch experiment/scroll-film): the hero as a film on the desk
+const Film = import.meta.env.DEV ? lazy(() => import('./film/FilmPage')) : null
 
 // Sanity Studio: lazy-loaded, rendered WITHOUT Layout wrapper
 const StudioPage = lazy(() => import('./pages/StudioPage'))
@@ -174,6 +176,7 @@ function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/services/:slug" element={<Suspense fallback={<PageFallback />}><ServicePage /></Suspense>} />
                 <Route path="/portfolio/:slug" element={<Suspense fallback={<PageFallback />}><PortfolioExample /></Suspense>} />
+                {Film && <Route path="/film" element={<Suspense fallback={<PageFallback />}><Film /></Suspense>} />}
                 <Route path="/terms" element={<Suspense fallback={<PageFallback />}><Terms /></Suspense>} />
                 <Route path="/privacy" element={<Suspense fallback={<PageFallback />}><Privacy /></Suspense>} />
                 <Route path="/accessibility" element={<Suspense fallback={<PageFallback />}><Accessibility /></Suspense>} />
