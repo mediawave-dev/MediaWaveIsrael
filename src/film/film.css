@@ -1,0 +1,175 @@
+/* The scroll film (experiment/scroll-film). Mobile first, on the shot tokens. No cards: the film is a
+   photograph on the table and the type is printed beside it, like a magazine spread (phones: the
+   print on top, the type under it; desktop: the print at the inline end, the type at the start). */
+.film {
+  position: relative;
+  height: 340svh;
+  background: var(--table);
+  color: var(--ink);
+}
+/* main starts under the header, so the stage holds below it */
+.film__stage {
+  position: sticky;
+  inset-block-start: var(--head);
+  height: calc(100svh - var(--head));
+  overflow: hidden;
+}
+.film__poster,
+.film__poster img,
+.film__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.film__poster img { object-fit: cover; object-position: 45% 50%; } /* FilmHero FOCUS_X */
+.film__canvas { opacity: 0; transition: opacity 0.3s linear; }
+.film.is-live .film__canvas { opacity: 1; }
+
+/* the screen switches on: the real site over the dark screen, placed by FilmHero in px */
+.film__screen {
+  position: absolute;
+  object-fit: cover;
+  object-position: center; /* the logo screen: keep the mark centred */
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+  pointer-events: none;
+}
+.film__screen.is-on { opacity: 1; }
+
+/* the column: the counter, then the hero copy or one scene line, all at the same spot */
+.film__sheet,
+.film__line,
+.film__end,
+.film__meter {
+  position: absolute;
+  inset-inline: var(--gut);
+}
+.film__sheet,
+.film__line,
+.film__end {
+  inset-block-end: calc(var(--safe-b, 96px) + 16px);
+  margin: 0;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  pointer-events: none;
+}
+.film [data-on="true"] { opacity: 1; transform: none; pointer-events: auto; }
+/* the screen is the last word: the line steps aside so the site on it reads */
+.film:has(.film__screen.is-on) .film__line { opacity: 0; transform: translateY(12px); }
+/* the ending: the site's end line and the WhatsApp key, beside the lit screen */
+.film:has(.film__screen.is-on) .film__end { opacity: 1; transform: none; pointer-events: auto; }
+.film__end-line {
+  margin: 0 0 24px;
+  max-width: 18ch;
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  font-stretch: 75%;
+  font-size: clamp(1.75rem, 7vw, 3rem);
+  line-height: 1.15;
+}
+
+.film__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  font-stretch: 75%;
+  font-size: clamp(2.25rem, 9vw, 4.5rem);
+  line-height: 1.05;
+}
+.film__title span { display: block; }
+.film__sub {
+  margin-block: 12px 24px;
+  max-width: 34ch;
+  font-family: var(--text);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.film__line {
+  max-width: 16ch;
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  font-stretch: 75%;
+  font-size: clamp(1.75rem, 7vw, 3rem);
+  line-height: 1.15;
+}
+
+/* the counter and the progress: ink on the table, above the column */
+.film__meter {
+  inset-block-start: calc(100vw * 10 / 9 - 40px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.film__count {
+  font-family: var(--ui);
+  font-weight: var(--ui-w);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.film__track {
+  position: relative;
+  width: 72px;
+  height: 2px;
+  background: var(--line);
+}
+.film__bar {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: right; /* grows from the inline start, the right in RTL */
+}
+
+/* phones: the film is a 9:10 print at the top (scripts/film-frames.mjs --mr 0.9); its lower edge
+   fades into the table, so the type below never sits on a hard edge */
+@media (max-width: 767px) {
+  .film__poster,
+  .film__poster img,
+  .film__canvas { inset: 0 0 auto; height: auto; aspect-ratio: 9 / 10; }
+  .film__poster,
+  .film__canvas { mask-image: linear-gradient(to bottom, #000 78%, transparent); }
+}
+
+/* desktop: the print fills the inline end (58%), the column stands on clean table at the start,
+   anchored high so the dock below never reaches it */
+@media (min-width: 768px) {
+  .film__poster,
+  .film__canvas { inset-inline: auto 0; width: 58%; }
+  .film__sheet,
+  .film__line,
+  .film__end,
+  .film__meter { inset-inline: 5vw auto; width: min(480px, 32vw); }
+  .film__meter { inset-block-start: clamp(56px, 14vh, 140px); }
+  .film__sheet,
+  .film__line,
+  .film__end { inset-block: calc(clamp(56px, 14vh, 140px) + 40px) auto; }
+  .film__title { font-size: clamp(2.5rem, 4vw, 4rem); }
+}
+
+/* OS reduced motion and the accessibility stop: no film, one still per scene */
+.film--still { height: auto; }
+.film--still .film__stage { position: relative; }
+.film--still .film__line,
+.film--still .film__end,
+.film--still .film__meter,
+.film--still .film__screen { display: none; }
+.film__stills {
+  display: grid;
+  gap: 16px;
+  padding: 16px var(--gut) 48px;
+  background: var(--table);
+}
+.film__still { margin: 0; }
+.film__still img { display: block; width: 100%; height: auto; }
+.film__still figcaption {
+  padding-block: 12px 0;
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+@media (min-width: 768px) { .film__stills { grid-template-columns: 1fr 1fr; } }
