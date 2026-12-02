@@ -87,6 +87,9 @@ const CLOCK = `(() => {
     const all = document.getAnimations(), born = new Set()
     for (const an of all) {
       if (an.__v !== undefined) continue
+      // D301: an animation on a scroll timeline (animation-timeline: scroll() or view()) follows the scroll set for each
+      // frame, so it is frame-exact as it is; paused and stepped by time it froze where the page loaded (Avelis's wordmark)
+      if (an.timeline && an.timeline !== document.timeline) continue
       const tg = an.effect && an.effect.target, k = key(an)
       if (tg && k) for (const old of all) if (old !== an && old.__v !== undefined && old.effect && old.effect.target === tg && key(old) === k) { try { old.cancel() } catch (e) {} }
       an.__v = an.currentTime || 0; an.pause(); try { an.currentTime = an.__v } catch (e) {}

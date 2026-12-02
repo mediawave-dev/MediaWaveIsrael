@@ -142,5 +142,18 @@
         13
       ]
     }
+  },
+  {
+    "slug": "avelis",
+    "name": "AVÉLIS, בשמים בעבודת יד",
+    "url": "https://mediawave-dev.github.io/avelis-parfum/",
+    "hide": "#cta",
+    "rec": {
+      "top": [
+        0,
+        4300,
+        16
+      ]
+    }
   }
 ]
