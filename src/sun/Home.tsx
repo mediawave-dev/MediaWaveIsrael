@@ -12,6 +12,7 @@ import { MIN_FILL_MS, TRAP_FIELD, leadReady, sendLead } from '../utils/lead'
 import './lead.css'
 import Wheel from './Wheel'
 import Reviews from './Reviews'
+import Also from './Also'
 import { Buoy, Tide, useRise } from './Tide'
 import { GoogleLine, Signature, SpeedCheck, VoiceAt } from './Proof'
 import { ABOUT, CHAT, CONTACT, CUSTOM, FAQ, HERO, LAUNCH, OFFER, PITCH, PROCESS, WA } from './content'
@@ -108,6 +109,7 @@ function Offer() {
           ))}
         </ul>
         <p className="about__close offer__close"><span>{OFFER.close[0]}</span> <b>{OFFER.close[1]}</b></p>
+        <Also />
       </div>
     </section>
   )

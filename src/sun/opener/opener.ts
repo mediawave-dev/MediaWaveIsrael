@@ -391,12 +391,14 @@ export function startOpener(): void {
     if (L + 0.012 > wet[0]) wet = [L + 0.012, amp, 1, clock]
     else wet[2] *= Math.exp(-dt / (opened ? 1.5 : 9))
 
-    // the bubbles: lifted by the edge when it passes over their place, left there when it goes back
+    // the bubbles: lifted by the edge when it passes over their place, left there when it goes back. Only the second
+    // wave brings them: once the last wave is on its way none is lifted any more, or a "Skip" before the second wave
+    // had the last one's retreat lay them on the uncovered page (D302)
     for (const b of bubs) {
       if (b.state === 3) continue
       const xu = b.x * asp
       const f = front(xu) - 0.018 - (b.s / H) * 0.32
-      if (b.state === 0) { if (t >= W2 && f > b.y) { b.state = 1; b.born = clock; b.fl = 1; fade(b.el, '') } else continue }
+      if (b.state === 0) { if (t >= W2 && t < w3 && f > b.y) { b.state = 1; b.born = clock; b.fl = 1; fade(b.el, '') } else continue }
       else if (b.state === 1 && f <= b.y) {
         b.state = 2; b.land = clock; b.el.classList.add('ob--on')
         ring(xu, b.y - (b.s / H) * 0.2)
