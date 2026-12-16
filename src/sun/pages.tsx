@@ -24,6 +24,7 @@ import { VoiceAt } from './Proof'
 import { Tide } from './Tide'
 import { IconChevron, IconChevrons } from './icons'
 import { Go } from './ButtonParts'
+import PhotoCalc from './PhotoCalc'
 
 /** "light|heavy": the two weights every heading is said in. No bar: all of it heavy. */
 const weights = (t: string): [string, string] => { const i = t.indexOf('|'); return i < 0 ? ['', t] : [t.slice(0, i), t.slice(i + 1)] }
@@ -137,13 +138,15 @@ function ServiceHero({ s, path, waHref }: { s: ServicePageData; path: string; wa
 /** The written quote every job starts with (Terms 3.1), drawn simply. The heading over it asks what it costs,
     so how the price is set stands first; then what it includes (said once, over the rows), what it does not
     (each row with its own note), how long the work takes, and that it includes VAT. The page's one object. */
-function Quote({ q }: { q: ServiceQuote }) {
+function Quote({ q, slug }: { q: ServiceQuote; slug: string }) {
   const [light, heavy] = weights(q.name)
   const [sum, ...notes] = q.lines
   return (
     <div className="quote">
       <h3 className="quote__head">{light}<b>{heavy}</b></h3>
       {sum && <p className="quote__sum">{marked(sum)}</p>}
+      {/* a price by the photo is answered by the calculator itself (D304) */}
+      {q.perPhoto && <PhotoCalc tiers={q.perPhoto} slug={slug} />}
       <p className="quote__in">כלול במחיר</p>
       <ul className="quote__rows">
         {q.rows.map((r) => <li key={r}>{tie(r)}</li>)}
@@ -209,7 +212,7 @@ export function Service() {
       <section className="band band--cream" aria-labelledby="price-h">
         <div className="wrap wrap--narrow">
           <H2 id="price-h">כמה זה |עולה?</H2>
-          <Quote q={s.quote} />
+          <Quote q={s.quote} slug={s.slug} />
           <VoiceAt place="price" service={s.slug} />
           {/* on a side page the form stands right under the slip, so the slip needs no button of its own */}
           {!s.brief && <div className="band__cta"><WhatsAppButton href={waHref} placement={`service_${s.slug}_quote`} label="בקשו הצעת מחיר" /></div>}
