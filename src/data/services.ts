@@ -25,8 +25,18 @@ export interface ServiceAsk {
   still?: { name: string; alt: string }
 }
 
+/** One step of a price by the photo (D304): from this many photos up, each one costs `price` ₪ (VAT included). */
+export interface PhotoTier {
+  from: number
+  price: number
+  /** the step in words, as the slip's table says it */
+  label: string
+}
+
 /** The written quote every job starts with (Terms 3.1), as the page draws it (sun, D253). */
 export interface ServiceQuote {
+  /** a price by the photo (D304): the slip draws a calculator over these steps, right under how the price is set */
+  perPhoto?: PhotoTier[]
   /** what the quote is for, in two weights: "light|heavy" */
   name: string
   /** what the price includes; the slip says "כלול במחיר" once, over these rows */
@@ -774,9 +784,11 @@ export const servicesData: ServicePageData[] = [
       { title: 'צפייה ותיקונים', line: 'רואים את הסרטון לפני האירוע, ומבקשים שינויים.' },
     ],
     time: 'סרטון רגיל מוכן תוך 5 עד 7 ימי עבודה. לאירוע קרוב אפשר לזרז, ואז הוא מוכן תוך יומיים או שלושה.',
+    // D304 (Moria, 16.12.2026): a price by the photo, VAT included, everything in the slip included even for one
+    // photo, and a rush at the same price
     price: [
-      'המחיר נקבע לפי אורך הסרטון וכמות התמונות.',
-      'האירוע קרוב? אומרים מראש, ובודקים יחד אם אפשר לזרז.',
+      'המחיר נקבע לפי מספר התמונות. תמונה אחת או שתיים עולות 90 ₪ לתמונה, מ-3 תמונות 70 ₪ לתמונה, ומ-6 תמונות ומעלה 60 ₪ לתמונה.',
+      'האירוע קרוב? אומרים מראש, ובודקים יחד אם אפשר לזרז. הזירוז באותו מחיר.',
     ],
     faq: [
       {
@@ -819,6 +831,11 @@ export const servicesData: ServicePageData[] = [
     ],
     quote: {
       name: 'הצעת מחיר |לסרטון זיכרונות',
+      perPhoto: [
+        { from: 1, price: 90, label: 'תמונה אחת או שתיים' },
+        { from: 3, price: 70, label: '3 עד 5 תמונות' },
+        { from: 6, price: 60, label: '6 תמונות ומעלה' },
+      ],
       rows: [
         'הנפשה של כל תמונה',
         'שיפור של תמונות ישנות וסרוקות',
@@ -827,8 +844,8 @@ export const servicesData: ServicePageData[] = [
         'קובץ להקרנה באולם ובבית',
       ],
       lines: [
-        'המחיר נקבע לפי אורך הסרטון ולפי מספר התמונות.',
-        'לאירוע קרוב אפשר לזרז, ואז הסרטון מוכן תוך יומיים או שלושה.',
+        'המחיר נקבע לפי מספר התמונות.',
+        'לאירוע קרוב אפשר לזרז באותו מחיר, ואז הסרטון מוכן תוך יומיים או שלושה.',
         'את הסרטון רואים לפני האירוע, ומבקשים שינויים.',
       ],
     },
