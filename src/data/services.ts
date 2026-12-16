@@ -783,12 +783,11 @@ export const servicesData: ServicePageData[] = [
       { title: 'הנפשה', line: 'כל תמונה זזה, ומקבלת כיתוב קצר.' },
       { title: 'צפייה ותיקונים', line: 'רואים את הסרטון לפני האירוע, ומבקשים שינויים.' },
     ],
-    time: 'סרטון רגיל מוכן תוך 5 עד 7 ימי עבודה. לאירוע קרוב אפשר לזרז, ואז הוא מוכן תוך יומיים או שלושה.',
-    // D304 (Moria, 16.12.2026): a price by the photo, VAT included, everything in the slip included even for one
-    // photo, and a rush at the same price
+    // D304 (Moria, 16.12.2026): no rush is offered in writing, here or in the slip
+    time: 'סרטון רגיל מוכן תוך 5 עד 7 ימי עבודה.',
+    // D304 (Moria, 16.12.2026): a price by the photo, VAT included, everything in the slip included even for one photo
     price: [
       'המחיר נקבע לפי מספר התמונות. תמונה אחת או שתיים עולות 90 ₪ לתמונה, מ-3 תמונות 70 ₪ לתמונה, ומ-6 תמונות ומעלה 60 ₪ לתמונה.',
-      'האירוע קרוב? אומרים מראש, ובודקים יחד אם אפשר לזרז. הזירוז באותו מחיר.',
     ],
     faq: [
       {
@@ -804,7 +803,7 @@ export const servicesData: ServicePageData[] = [
       {
         question: 'כמה זמן זה לוקח?',
         answer:
-          'סרטון רגיל מוכן תוך 5 עד 7 ימי עבודה. לאירוע קרוב אפשר לזרז, ואז הוא מוכן תוך יומיים או שלושה.',
+          'סרטון רגיל מוכן תוך 5 עד 7 ימי עבודה.',
       },
     ],
     cta: 'יש לכם אירוע בקרוב?',
