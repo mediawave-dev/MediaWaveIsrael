@@ -1,0 +1,24 @@
+/* sun · the services beside the main offer (Also.tsx, D303). Quieter than the three kinds above them: a smaller
+   heading, rings of 72 px against their 104, smaller names, no button of their own. Hovers stay inside the card. */
+
+.also { margin-block-start: 72px; }
+.also__title { font: 400 clamp(1.625rem, 5.4vw, 2.375rem)/1.15 var(--display); margin-block-end: 32px; }
+.also__title b { font-weight: 700; }
+.also__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px 14px; }
+.mini { position: relative; display: grid; justify-items: center; align-content: start; row-gap: 6px; }
+.ring.ring--s { width: 72px; height: 72px; margin: 4px 4px 8px; box-shadow: 0 0 0 4px #fff, 0 0 0 5.5px var(--sun), 0 10px 18px -12px rgba(23, 24, 28, .45); }
+.ring svg .dot { fill: var(--ink); stroke: none; }
+/* the name may take two lines on a phone: the chevrons stay at the end of its last word, not beside the block */
+/* the whole card is the target (::after), and the name alone is 44 px tall too, without moving the layout */
+.mini__link { display: inline-block; padding-block: 11px; margin-block: -11px; font: 400 clamp(1.125rem, 3.8vw, 1.3125rem)/1.3 var(--display); color: var(--ink); text-wrap: balance; }
+.mini__link svg { display: inline-block; width: 15px; height: 15px; margin-inline-start: 6px; vertical-align: -1px; transition: transform .25s var(--ease); }
+.mini__link::after { content: ""; position: absolute; inset: -8px; }
+.mini__link:focus-visible { outline: none; }
+.mini:has(.mini__link:focus-visible) { outline: 3px solid var(--ink); outline-offset: 6px; border-radius: 6px; }
+.mini p { max-width: 24ch; font-size: .9375rem; line-height: 1.5; color: var(--ink-text); text-wrap: pretty; }
+@media (hover: hover) {
+  .mini:hover .mini__link svg { transform: translateX(-3px); }
+}
+@media (min-width: 900px) {
+  .also__grid { grid-template-columns: repeat(4, 1fr); gap: 32px; }
+}

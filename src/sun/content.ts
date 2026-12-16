@@ -170,6 +170,18 @@ export const CONTACT = {
   failed: 'השליחה לא הצליחה. אפשר לכתוב לנו בוואטסאפ או להתקשר.',
 }
 
+/** D303: the services beside the main offer, after "what we build" (Also.tsx; Moria, 16.12.2026, made together with
+    Nati). Names as in the footer, lines as each page's own `shortDescription` in src/data/services.ts (copied, so the
+    home page does not pull in the whole services file). The video services first: they are why the block exists. */
+export const ALSO_MORE = {
+  h: 'ומה עוד |אנחנו עושים?',
+  items: [
+    { slug: 'memory-videos', name: 'סרטוני זיכרונות', line: 'תמונות מהאלבום שחוזרות לזוז.' },
+    { slug: 'video-editing', name: 'עריכת וידאו והמרת קלטות', line: 'מהצילומים שלכם לסרטון גמור, ומקלטות ישנות לקובץ שנפתח בטלפון.' },
+    { slug: 'seo-promotion', name: 'קידום בגוגל', line: 'עבודה חודשית כדי שמי שמחפש את מה שאתם עושים יגיע אליכם.' },
+    { slug: 'chatbots', name: 'צ׳אטבוט לעסק', line: 'עונה ללקוחות גם כשאתם בפגישה.' },
+  ],
+}
 export const ALSO = [
   { href: '/services/landing-pages/', label: 'דפי נחיתה' },
   { href: '/services/building-websites/', label: 'אתרי תדמית' },
