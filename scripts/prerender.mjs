@@ -31,7 +31,7 @@ function parseDataSlugs(relPath) {
 // Static routes
 // the build's look, read from the built shell: sun (D237) has no style studio and no /your-site
 const BUILD_LOOK = (readFileSync(resolve(DIST, 'index.html'), 'utf8').match(/<html[^>]*data-look="(k|m|km|shot|sun)"/) || [])[1] || 'sun'
-const STATIC_ROUTES = BUILD_LOOK === 'sun' ? ['/', '/terms', '/privacy', '/accessibility'] : ['/', '/terms', '/privacy', '/accessibility', '/styles', '/your-site']
+const STATIC_ROUTES = BUILD_LOOK === 'sun' ? ['/', '/landing-page-cost', '/terms', '/privacy', '/accessibility'] : ['/', '/terms', '/privacy', '/accessibility', '/styles', '/your-site']
 
 // Dynamic routes from data files
 const serviceRoutes = parseDataSlugs('src/data/services.ts').map(s => `/services/${s}`)

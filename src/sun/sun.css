@@ -563,6 +563,7 @@ html.menu-open .tab { opacity: 0; pointer-events: none; }
 .quote__notes { margin-block-start: 16px; display: grid; gap: 4px; font-size: .9375rem; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
 .quote__notes strong { color: var(--ink); background: linear-gradient(var(--sun), var(--sun)) 50% 92% / 100% 36% no-repeat; padding-inline: .1em; white-space: nowrap; }
 .quote + .band__cta { margin-block-start: 32px; }
+.price__more { margin-block-start: 12px; }
 @media (min-width: 900px) {
   .quote { padding: 36px 44px 34px; }
   .quote__head { padding-block-end: 18px; }

@@ -29,6 +29,7 @@ const Sample = lazy(() => pages().then((m) => ({ default: m.Sample })))
 const Terms = lazy(() => pages().then((m) => ({ default: m.Terms })))
 const Privacy = lazy(() => pages().then((m) => ({ default: m.Privacy })))
 const Accessibility = lazy(() => pages().then((m) => ({ default: m.Accessibility })))
+const LandingCost = lazy(() => import('./LandingCost'))
 const NotFound = lazy(() => pages().then((m) => ({ default: m.NotFound })))
 
 // The prerendered <main> is reused only for the route it was painted for (the prerender stamps data-route).
@@ -71,6 +72,7 @@ export default function SunApp() {
             <Route path="/" element={<Home />} />
             <Route path="/services/:slug" element={L(<Service />)} />
             <Route path="/portfolio/:slug" element={L(<Sample />)} />
+            <Route path="/landing-page-cost" element={L(<LandingCost />)} />
             <Route path="/terms" element={L(<Terms />)} />
             <Route path="/privacy" element={L(<Privacy />)} />
             <Route path="/accessibility" element={L(<Accessibility />)} />

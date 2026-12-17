@@ -33,7 +33,10 @@ function generateSitemap() {
     { loc: '/accessibility', lastmod: '2026-07-02', changefreq: 'yearly', priority: '0.3' },
     // (D217) the visitor's own site in 60 seconds: a page ads can link to
     // the earlier looks only (build:shot etc. pass --legacy); sun (D237) has no such page
-    ...(process.argv.includes('--legacy') ? [{ loc: '/your-site', lastmod: today, changefreq: 'monthly', priority: '0.7' }] : []),
+    ...(process.argv.includes('--legacy') ? [{ loc: '/your-site', lastmod: today, changefreq: 'monthly', priority: '0.7' }] : [
+      // (D305) what a landing page costs: sun only
+      { loc: '/landing-page-cost', lastmod: today, changefreq: 'monthly', priority: '0.8' },
+    ]),
   ]
 
   const servicePages = parseSlugs('src/data/services.ts').map((slug) => ({

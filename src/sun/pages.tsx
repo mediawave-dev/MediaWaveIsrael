@@ -25,12 +25,11 @@ import { Tide } from './Tide'
 import { IconChevron, IconChevrons } from './icons'
 import { Go } from './ButtonParts'
 import PhotoCalc from './PhotoCalc'
+import Reviews from './Reviews'
+import { plain, tie } from './text'
 
 /** "light|heavy": the two weights every heading is said in. No bar: all of it heavy. */
 const weights = (t: string): [string, string] => { const i = t.indexOf('|'); return i < 0 ? ['', t] : [t.slice(0, i), t.slice(i + 1)] }
-const plain = (t: string) => t.replace('|', '')
-/** A range and its unit stay on one line ("2 עד 3 דקות"): broken in the middle it reads as two numbers. */
-const tie = (t: string) => t.replace(/(\d+) עד (\d+)( (?=\S))?/g, (_, a, b, unit) => `${a}\u00A0עד\u00A0${b}${unit ? '\u00A0' : ''}`)
 /** *stars* in a line of the quote: the one number worth a highlight */
 const marked = (t: string) => tie(t).split('*').map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
 
@@ -56,7 +55,7 @@ function Crumbs({ name, path, via, here = name, listed = true }: { name: string;
 }
 
 /** The top of a page without pictures. A title with a bar is said in two weights, as on the service pages. */
-function PageHero({ name, path, title, lede, via, here, listed, children }: { name: string; path: string; title: string; lede?: string; via?: { name: string; path: string }; here?: string; listed?: boolean; children?: ReactNode }) {
+export function PageHero({ name, path, title, lede, via, here, listed, children }: { name: string; path: string; title: string; lede?: string; via?: { name: string; path: string }; here?: string; listed?: boolean; children?: ReactNode }) {
   const [light, heavy] = weights(title)
   return (
     <section className="phero">
@@ -216,6 +215,7 @@ export function Service() {
           <VoiceAt place="price" service={s.slug} />
           {/* on a side page the form stands right under the slip, so the slip needs no button of its own */}
           {!s.brief && <div className="band__cta"><WhatsAppButton href={waHref} placement={`service_${s.slug}_quote`} label="בקשו הצעת מחיר" /></div>}
+          {s.costPage && <p className="price__more"><a className="more" href={s.costPage.href}><span>{s.costPage.label}</span><IconChevrons /></a></p>}
         </div>
       </section>
 
@@ -229,6 +229,9 @@ export function Service() {
           </div>
         </section>
       )}
+
+      {/* what clients wrote on Google, on the page of the service most of them wrote about (D305) */}
+      {s.reviews && <Reviews />}
 
       {faq.length > 0 && (
         <section className="band" aria-labelledby="faq-h">

@@ -106,6 +106,10 @@ export interface ServicePageData {
       and its faq say is told in the answers and in the slip's notes, so the page draws neither block
       (both fields stay as they are for the older looks). */
   brief?: boolean
+  /** a page of its own about the price (D305): a link under the slip */
+  costPage?: { href: string; label: string }
+  /** the Google reviews (src/sun/Reviews.tsx) stand on this page too, before its last questions (D305) */
+  reviews?: boolean
 }
 
 /** Lines every price sheet ends with (Terms 3.1, 3.2, 3.4). */
@@ -308,6 +312,8 @@ export const servicesData: ServicePageData[] = [
       },
     ],
     cta: 'יש לכם הצעה שצריכה דף?',
+    costPage: { href: '/landing-page-cost/', label: 'מה לשאול לפני שסוגרים על דף נחיתה' },
+    reviews: true,
     waText: 'היי, אשמח לשמוע על דף נחיתה לעסק שלי.',
     h1: 'בניית |דף\u00A0נחיתה',
     lede: 'דף אחד עם מטרה אחת. מי שנכנס אליו כותב לכם בוואטסאפ או משאיר פרטים. דף רגיל באוויר תוך 5\u00A0עד\u00A07 ימי\u00A0עבודה.',
