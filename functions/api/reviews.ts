@@ -56,6 +56,26 @@ export interface ReviewsAnswer {
 const json = (body: unknown, status: number, cache: string) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache } })
 
+const DAY_MS = 86_400_000
+/** one, two, and then a number: Hebrew has a word of its own for two of most of these */
+const say = (n: number, one: string, two: string, many: string) => (n <= 1 ? `לפני ${one}` : n === 2 ? `לפני ${two}` : `לפני ${n} ${many}`)
+
+/** "לפני חודשיים", from the day a review was written. Google was asked for Hebrew (languageCode=he) and still sends some
+    of these in English ("a month ago", seen on the site 23.12.2026, D306), so what is not Hebrew is said here instead. */
+export function ago(published: string, now = Date.now()): string {
+  const days = Math.floor((now - Date.parse(published)) / DAY_MS)
+  if (!Number.isFinite(days) || days < 0) return ''
+  if (days < 1) return 'היום'
+  if (days < 7) return say(days, 'יום', 'יומיים', 'ימים')
+  if (days < 30) return say(Math.floor(days / 7), 'שבוע', 'שבועיים', 'שבועות')
+  if (days < 365) return say(Math.floor(days / 30.4), 'חודש', 'חודשיים', 'חודשים')
+  return say(Math.floor(days / 365), 'שנה', 'שנתיים', 'שנים')
+}
+const whenOf = (r: PlaceReview) => {
+  const said = r.relativePublishTimeDescription ?? ''
+  return /[א-ת]/.test(said) || !r.publishTime ? said : ago(r.publishTime)
+}
+
 function shape(p: Place): ReviewsAnswer {
   return {
     rating: p.rating ?? 0,
@@ -68,7 +88,7 @@ function shape(p: Place): ReviewsAnswer {
         authorUrl: r.authorAttribution?.uri,
         photo: r.authorAttribution?.photoUri,
         rating: r.rating ?? 0,
-        when: r.relativePublishTimeDescription ?? '',
+        when: whenOf(r),
         time: r.publishTime,
         text: (r.originalText?.text ?? r.text?.text ?? '').trim(),
         url: r.googleMapsUri,

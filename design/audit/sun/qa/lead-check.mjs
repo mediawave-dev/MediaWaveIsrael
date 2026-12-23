@@ -241,6 +241,32 @@ console.log('\nThe function /api/lead (faked environment, faked mail service)')
     answer = delivered
   }
 
+  // the way without a key (D306): the site's function hands the letter to the Worker, and only the Worker may mail
+  {
+    const viaWorker = await load('functions/api/lead.ts', 'worker')
+    const { default: mailer } = await import(new URL('../../../../workers/mail/index.js', import.meta.url))
+    const letters = []
+    let refuseWith = null
+    const inbox = { LEAD_TO: OWNER, LEAD_FROM: 'leads@mediawave.co.il', MAIL: { send: async (m) => { if (refuseWith) throw Object.assign(new Error('no'), { code: refuseWith }); letters.push(m); return { messageId: 'm1' } } } }
+    const env = { MAIL: { fetch: (u, init) => mailer.fetch(new Request(u, init), inbox) }, EVENTS: READY().EVENTS }
+    const get = async () => (await read(await viaWorker.onRequestGet({ env, request: new Request(`${SITE}/api/lead`) }))).ready
+    calls.length = 0
+    check('with only the Worker bound, GET says ready', (await get()) === true)
+    r = await read(await post(viaWorker.onRequestPost, { ...GOOD, to: 'thief@example.net' }, { env }))
+    check('the enquiry goes out through the Worker, with no key and no call to the REST API', r.ok === true && letters.length === 1 && calls.length === 0, r)
+    check('to the one inbox, from the site\'s domain, with the name and phone in the subject', letters[0]?.to === OWNER && letters[0].from.email === 'leads@mediawave.co.il' && letters[0].subject === 'דנה כהן, 0521234567' && letters[0].text.includes(GOOD.ask), letters[0])
+    refuseWith = 'E_RECIPIENT_NOT_ALLOWED'
+    logs.length = 0
+    r = await quiet(async () => read(await post(viaWorker.onRequestPost, GOOD, { env })))
+    check('when the Worker cannot send, the answer is "not sent" and the reason is logged without the enquiry', r.status === 502 && r.ok === false && logs.some((l) => l.includes('E_RECIPIENT_NOT_ALLOWED')) && !logs.join('').match(/דנה|052/), logs)
+    refuseWith = null
+    const direct = async (init) => (await mailer.fetch(new Request('https://mediawave-mail/', init), inbox)).status
+    check('the Worker refuses an empty letter, an oversized one and other methods',
+      (await direct({ method: 'POST', body: '{}' })) === 400 && (await direct({ method: 'POST', body: JSON.stringify({ subject: 'x', text: 'x'.repeat(3000), html: 'x' }) })) === 400 && (await direct({ method: 'PUT', body: '{}' })) === 405)
+    const conf = fs.readFileSync(path.join(root, 'workers/mail/wrangler.jsonc'), 'utf8')
+    check('the Worker has no public address and one recipient', /"workers_dev": false/.test(conf) && /"preview_urls": false/.test(conf) && /"destination_address": "mediawaveisrael@gmail\.com"/.test(conf))
+  }
+
   // links without a scheme, which a mail reader turns into links
   {
     const links = await load('functions/api/lead.ts', 'links')
