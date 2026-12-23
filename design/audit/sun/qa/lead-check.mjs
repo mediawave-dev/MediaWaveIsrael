@@ -465,7 +465,8 @@ if (withBrowser) {
       name: document.getElementById('lead-name').value,
       phone: document.getElementById('lead-phone').value,
       opened: window.__opened.map((u) => decodeURIComponent(u)),
-      events: window.__events.map((e) => `${e.event}${e.props.mode ? ':' + e.props.mode : ''}`),
+      // the visit's own page_view (src/utils/analytics.ts) is not the form's
+      events: window.__events.filter((e) => e.event !== 'page_view').map((e) => `${e.event}${e.props.mode ? ':' + e.props.mode : ''}`),
       rawEvents: JSON.stringify(window.__events),
       fieldErrors: [...document.querySelectorAll('.field__err')].map((e) => e.textContent),
     }), BTN)
@@ -618,7 +619,7 @@ if (withBrowser) {
     const s = await state()
     const events = JSON.parse(s.rawEvents)
     check('every event says the visit came from google.com through the link tagged facebook, and no more than that',
-      events.length === 3 && events.every((e) => e.props.ref === 'google.com' && e.props.src === 'facebook' && e.path === '/') && !s.rawEvents.includes('private') && !s.rawEvents.includes('utm_campaign'), events)
+      events.length === 4 && events.every((e) => e.props.ref === 'google.com' && e.props.src === 'facebook' && e.path === '/') && !s.rawEvents.includes('private') && !s.rawEvents.includes('utm_campaign'), events)
     await p.close()
   }
 
