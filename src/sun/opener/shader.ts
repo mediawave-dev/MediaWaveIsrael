@@ -1,198 +1,102 @@
-// sun · the opener's sea (D296). One fragment shader draws a shoreline seen from above: the page is the sand,
-// and a wave runs up it and back. Everything is analytic (no feedback buffers), so a frame is one pass:
-//   front(x)  the water's edge, lobed like real swash: arcs that bulge up the beach and meet in cusps
-//   wet(x)    the highest line the water reached, frozen at its peak; the sand below it is wet and dries
-//   text      the sentence lies on the sand as a texture: the water bends it while it is shallow and hides it when deep
-// The canvas is transparent where the sand is dry, so the same picture sits on the mint cover first and on the
-// live page at the end. Output is premultiplied.
-// Compile cost (measured rule from the sea build, 20.10.2026): loops stay tiny and hold no texture taps.
-// Frame cost (D297, after the opener gave itself up on a phone): a phone's GPU has a third of a laptop's to spend on
-// three times the pixels, so every dear thing here sits behind an `if` that most pixels do not pass: the foam's
-// threads are worked out only in the band behind the edge, the light on the floor only where the water is shallow
-// enough to show it, the swell only far out, the fizz only on sand the backwash has just left.
-// Every smoothstep has its edges in rising order (falling ones are written 1 - smoothstep): with the edges the other
-// way round the result is undefined by the language, and a phone's driver may take it at its word.
+// sun · the opener's night sea (D306), one fragment shader. No texture of water and no video: the waves are a sum of
+// sharp-crested sines, each pushed a little by the ones before it, and each pixel of sea is found by walking a ray into
+// them. The slope comes out of the same loop as the height (the draft asked for three heights of thirty waves a pixel;
+// this asks once), and waves finer than a pixel at that distance are left out, so the far water is both calm and free.
+//
+// The sentence is never drawn on the screen. It exists only in the mirror: each pixel of sea reflects a direction, and
+// where that direction looks back at the text, the pixel is lit. Rough water breaks it, settling water mends it.
+import { EYE, FOCAL, PITCH } from './score'
 
-export const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`
+export const VERT = `#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`
 
-export const FRAG = `
-#ifdef GL_FRAGMENT_PRECISION_HIGH
+const f = (n: number) => n.toFixed(5)
+
+export const FRAG = `#version 300 es
 precision highp float;
-#else
-precision mediump float;
-#endif
+out vec4 o;
 uniform vec2 uRes;
-uniform float uT, uL, uAmp, uSurge, uBack, uK;
-uniform vec4 uWet;      // level, amplitude, strength, the moment it froze
-uniform vec2 uShow;     // the two lines of the sentence
-uniform sampler2D uText;// r: line one, g: line two, b: a soft halo of both
-uniform vec4 uWave;     // uv box of the word "Wave" (the logo's teal)
-uniform vec4 uMark;     // uv box of the marker under the last word
-uniform float uMarkP;
-uniform vec3 uDrop[6];  // where a bubble touched down: x, y, when
+uniform float uT, uRise, uCalm, uSay, uForm, uDay, uGone, uRad, uJit;
+uniform vec4 uBox;      // the sentence on the screen: left, top, width, height (half screen heights, y up)
+uniform vec3 uMint;     // the page's own colour, where day ends
+uniform vec3 uDrop[3];  // a touch: where on the sea, and how long ago
+uniform sampler2D uText, uMark;
+const float PIT=${f(PITCH)}, FOC=${f(FOCAL)}, EYE=${f(EYE)}, A=.62, K=1.59;
+const float CP=${f(Math.cos(PITCH))}, SP=${f(Math.sin(PITCH))};
+const mat2 TURN=mat2(-.7374,.6755,-.6755,-.7374);
 
-const vec3 INK = vec3(.075, .141, .122);
-const vec3 TEAL = vec3(.059, .518, .471);
-const vec3 SUN = vec3(1., .80, .20);
+// the sea's height (0..1) and, in g, its slope. n waves; those finer than e metres are left out
+float sea(vec2 p,int n,float e,out vec2 g){
+  float a=1.,f=.42,w=0.,s=0.; vec2 d=vec2(0.,1.); g=vec2(0.);
+  for(int i=0;i<n;i++){
+    float x=dot(d,p)*f+uT*1.626*sqrt(f)+float(i)*7.437, fe=f*e;
+    if(fe>2.6) break;
+    float v=exp(sin(x)-1.), c=v*cos(x)*a, lp=exp(-fe*fe*.5);
+    p-=d*c*.2; g+=d*c*f*lp; w+=v*a; s+=a; a*=.723; f*=1.30; d=TURN*d; }
+  // the waves that were not asked for stand at their mean
+  float rest=max(3.61-s,0.); g/=3.61; return (w+.466*rest)/3.61; }
 
-float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float noise(vec2 p){
-  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y);
-}
-// three octaves, written out: the D3D compiler unrolls every loop at every call, and that is where its time goes
-float fbm(vec2 p){
-  float s = .5 * noise(p); p = p * 2.03 + vec2(17.1, 3.7);
-  s += .25 * noise(p); p = p * 2.03 + vec2(17.1, 3.7);
-  return (s + .125 * noise(p)) / .875;
-}
-// foam behind a wave is a web of thin white threads: ridges of noise, bent by a slower noise. 1 on a thread.
-float veins(vec2 p){
-  p += (vec2(noise(p * .7 + 3.1), noise(p * .7 + 11.7)) - .5) * 1.3;
-  float a = 1. - abs(2. * noise(p) - 1.);
-  float b = 1. - abs(2. * noise(p * 2.3 + 5.2) - 1.);
-  float c = 1. - abs(2. * noise(p * 5.3 + 1.7) - 1.);
-  return a * .50 + b * .31 + c * .19;
-}
-// light through moving water onto the floor (the well-known folded-sine net, three turns)
-float net(vec2 uv, float t){
-  vec2 p = uv * 6.2831 - 250., i = p; float c = 1.;
-  for (int n = 0; n < 3; n++) {
-    float tt = t * (1. - 3.5 / float(n + 1));
-    i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
-    c += 1. / length(vec2(p.x / (sin(i.x + tt) / .005), p.y / (cos(i.y + tt) / .005)));
-  }
-  c = 1.17 - pow(c / 3., 1.4);
-  return pow(abs(c), 8.);
-}
-// two nets, turned against each other, so the eye finds no grid in it
-float caustic(vec2 p, float t){
-  float a = net(p, t), b = net(mat2(.80, -.60, .60, .80) * p * 1.31 + 3.7, t * .87 + 2.);
-  return min(a, b) * 1.5 + (a + b) * .22;
-}
-// opener.ts holds the same two lines of maths (the bubbles ride this edge)
-float lobes(float x, float t){
-  float a = x * uK + t * .07 + 1.7, b = x * uK * 1.73 - t * .05 + 4.2;
-  return sqrt(sin(a) * sin(a) + .004) * .62 + sqrt(sin(b) * sin(b) + .004) * .38;
-}
-float edge(float x, float t, float level, float amp){
-  return level + amp * (lobes(x, t) - .64) + .010 * sin(x * uK * .5 + t * .9) + (fbm(vec2(x * 7., t * .3)) - .5) * .022;
-}
-void over(inout vec3 c, inout float a, vec3 s, float k){ k = clamp(k, 0., 1.); c = c * (1. - k) + s * k; a = a * (1. - k) + k; }
+float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+// a direction back to the screen it would be seen on (half screen heights, y up)
+vec2 proj(vec3 v){ return FOC*vec2(v.x,v.y*CP+v.z*SP)/max(v.y*SP-v.z*CP,.05); }
+
+vec3 sky(vec3 d,bool mirror){
+  float h=max(asin(clamp(d.y,-1.,1.)),0.), ax=atan(d.x,-d.z), dawn=smoothstep(-.16,.17,uRise);
+  vec3 z=mix(vec3(.0015,.006,.011),vec3(.004,.040,.062),dawn), hz=mix(vec3(.012,.050,.058),vec3(.16,.20,.185),dawn);
+  vec3 c=mix(hz,z,1.-exp(-h*5.5));
+  c+=mix(vec3(.10,.045,.02),vec3(.62,.22,.07),dawn)*exp(-h*15.)*exp(-ax*ax*2.6);
+  vec2 q=(proj(d)-vec2(0.,tan(uRise-PIT)*FOC))/K; float r=length(q), far=max(r-uRad,0.);
+  c+=mix(vec3(1.,.42,.16),vec3(1.,.72,.45),dawn)*(.62*exp(-far*22.)+.20*exp(-far*6.5)+.035*exp(-far*2.2))*smoothstep(-.17,-.02,uRise);
+  if(!mirror){ vec2 g=floor(vec2(ax,h)*260.); float s=step(.9972,hash(g))*pow(hash(g+7.),3.); c+=vec3(.7,.85,.9)*s*(1.-dawn)*smoothstep(.03,.25,h); }
+  // the disc: a sun, which becomes the two halves of the logo
+  float soft=mirror?.018:max(.0011,1.1/uRes.y), m=1.-smoothstep(uRad-soft,uRad+soft,r);
+  if(m>0.){
+    vec4 k=textureLod(uMark,q/uRad*.5+.5,mirror?2.5:0.);
+    vec3 warm=mix(vec3(1.,.52,.22),vec3(1.,.90,.70),smoothstep(-.12,.16,uRise));
+    float rim=smoothstep(uRad*1.02,uRad*.55,r);
+    vec3 halves=warm*2.5*k.r*(.9+.5*rim)+mix(warm,vec3(.10,.95,.92),.88)*1.55*k.g*(.75+.5*rim);
+    vec3 dc=mix(warm*(2.2+2.2*rim),halves,uForm);
+    m*=mix(1.,max(k.r,k.g),uForm)*(mirror?1.:1.-uGone);
+    c=mix(c,dc,m); }
+  return c; }
 
 void main(){
-  vec2 uv = gl_FragCoord.xy / uRes;
-  float asp = uRes.x / uRes.y;
-  vec2 p = vec2(uv.x * asp, uv.y);
-  float t = uT;
-
-  float d = edge(p.x, t, uL, uAmp) - p.y;           // above zero: under water
-  float wd = edge(p.x, uWet.w, uWet.x, uWet.y) - p.y; // above zero: sand the water has touched
-  float up = max(-d, 0.);                             // how far up the beach from the water
-
-  vec3 col = vec3(0.); float a = 0.;
-
-  // ---- the wet sand: darker, and glassy close to the water
-  float wet = smoothstep(-.004, .022, wd) * uWet.z;
-  if (wet > .004) {
-    over(col, a, vec3(.02, .23, .21), wet * (.06 + .10 * exp(-up * 7.)));
-    float sheen = wet * exp(-up * 5.5) * (.35 + .65 * fbm(vec2(p.x * 2.6, p.y * 16. + t * .15)));
-    over(col, a, vec3(1.), sheen * .17);
-  }
-
-  // ---- the sentence. Under shallow water it bends; deeper, it is gone.
-  vec2 tuv = uv;
-  if (d > 0. && d < .5) {
-    vec2 bend = (vec2(noise(p * 15. + vec2(0., t * 1.3)), noise(p * 15. + vec2(5.2, -t * 1.1))) - .5) * .016 * smoothstep(0., .05, d);
-    tuv += bend * vec2(1. / asp, 1.);
-  }
-  vec3 tx = texture2D(uText, tuv).rgb;
-  float l1 = tx.r * uShow.x, l2 = tx.g * uShow.y;
-  float tm = max(l1, l2);
-  float seen = exp(-max(d, 0.) * 13.);
-  if (uMarkP > .001) {
-    vec2 mc = (tuv - uMark.xy) / (uMark.zw - uMark.xy);
-    float wob = (noise(vec2(mc.x * 9., 3.)) - .5) * .16;
-    float mk = smoothstep(0., .03, mc.x) * (1. - smoothstep(.97, 1., mc.x))
-             * smoothstep(0., .16, mc.y + wob) * (1. - smoothstep(.84, 1., mc.y + wob))
-             * smoothstep(1. - uMarkP - .04, 1. - uMarkP + .04, mc.x);
-    over(col, a, SUN, mk * uShow.y * seen);
-  }
-  float inWave = step(uWave.x, tuv.x) * step(tuv.x, uWave.z) * step(uWave.y, tuv.y) * step(tuv.y, uWave.w);
-  over(col, a, mix(INK, TEAL, inWave * step(l2, l1)), tm * seen);
-
-  // ---- rings where a bubble touched down
-  float rip = 0.;
-  for (int i = 0; i < 6; i++) {
-    vec3 dr = uDrop[i]; float age = t - dr.z, r = length(p - dr.xy);
-    rip += step(0., age) * step(age, 1.8) * exp(-max(age, 0.) * 2.4) * ((1. - smoothstep(0., .010, abs(r - (.018 + age * .10)))) + .5 * (1. - smoothstep(0., .008, abs(r - (.008 + age * .055)))));
-  }
-  over(col, a, vec3(1.), rip * .55 * (.25 + wet));
-
-  if (d < .004) {
-    // ---- what the backwash leaves on the sand: fizz that thins out, a broken line at the high-water mark,
-    //      and foam that clings round the letters for a moment
-    float left = wet * uBack;
-    if (left > .004 && up < .5) {
-      float vz = veins(vec2(p.x * 21., p.y * 15.) + vec2(0., t * .12));
-      float gone = exp(-up / .07);
-      float fizz = left * gone * smoothstep(1.0 - .62 * gone, 1.12 - .5 * gone, vz + .25 * gone);
-      float cling = left * exp(-up / .09) * tx.b * (1. - tm) * smoothstep(.35, .7, vz);
-      over(col, a, vec3(1.), fizz * .8 + cling * .75);
-    }
-    if (abs(wd) < .02) over(col, a, vec3(1.), exp(-abs(wd) / .0032) * uWet.z * uWet.z * smoothstep(.25, .6, noise(vec2(p.x * 70., uWet.w))) * .5);
-    // the lens of water at the very edge throws a thin shadow ahead of it
-    over(col, a, vec3(.02, .16, .15), exp(-up / .006) * .20);
-  }
-
-  if (d > -.004) {
-    float s = max(d, 0.);
-    vec2 q = vec2(p.x, d);
-    // ---- the water by depth: a clear sheet, the logo's turquoise, then deep
-    vec3 wc = mix(vec3(.82, .97, .93), vec3(.17, .80, .70), smoothstep(0., .13, s));
-    wc = mix(wc, vec3(.04, .53, .50), smoothstep(.10, .50, s));
-    wc = mix(wc, vec3(.02, .31, .34), smoothstep(.45, 1.15, s));
-    float wo = mix(.26, 1., smoothstep(0., .11, s));
-    vec2 warp = vec2(noise(p * 3.2 + vec2(0., t * .12)), noise(p * 3.2 + vec2(7.3, -t * .1))) - .5;
-    // light on the sea floor: it lies on the sand, so it does not travel with the wave
-    float lit = smoothstep(0., .03, s) * (1. - smoothstep(.14, .75, s));
-    if (lit > .004) wc += vec3(.80, 1., .93) * min(caustic(p * 4.6 + warp * .55, t * .5), 1.5) * .34 * lit;
-    // long swells walking in, far out
-    float band = smoothstep(.16, .40, s) * (1. - smoothstep(.85, 1.2, s));
-    if (band > .004) {
-      float wv = fbm(vec2(p.x * 1.6, s * 4.) + vec2(t * .04, 0.));
-      float sw = sin(s * 19. + t * 1.3 + wv * 6.);
-      wc += pow(max(sw, 0.), 6.) * band * .07;
-      wc -= smoothstep(.2, 1., -sw) * band * .03;
-    }
-    // ---- foam: solid at the edge, lace behind it, long streaks while the wave is running
-    //      (the line is never even: it swells and thins along the shore, and at rest it breaks off)
-    float along = fbm(vec2(p.x * 4.5, t * .22));
-    float w = (.004 + .011 * smoothstep(.3, .75, along)) * (1. - uSurge) + .050 * uSurge * (.6 + .8 * along);
-    float reach = w * 4.6 + .030 * uBack + .034 * uSurge + .005;
-    float far = 1. - exp(-s / reach);                       // 0 at the edge, 1 where the foam has thinned to nothing
-    float foam = 0., solid = 0., v = 0.;
-    if (far < .985) {
-      float e = exp(-s / w);
-      // threads stretched along the run of the water; they ride with the edge and boil slowly
-      v = veins(vec2(q.x * 18., q.y * 9.) + warp * 1.5 + vec2(t * .07, -t * .22));
-      float thr = mix(.04, .86, far);
-      float web = smoothstep(thr, thr + .20, v) * (1. - smoothstep(.80, .985, far));
-      float nz = fbm(q * vec2(13., 21.) + vec2(0., -t * .4));
-      solid = smoothstep(.44, .80, e + (nz - .5) * .6);
-      foam = max(solid, web);
-    }
-    // longer, fainter threads far behind while the wave is running
-    float run = exp(-s * 3.6) * (.10 + .90 * uSurge) * smoothstep(.02, .10, s);
-    if (run > .03) foam = max(foam, smoothstep(.62, .92, veins(vec2(q.x * 9., q.y * 4.2) + warp + vec2(0., -t * .15))) * run * .55);
-    foam = max(foam, rip * .7);
-    // froth has body: it is a shade darker in its hollows, and thin foam lets the water's colour through
-    vec3 fc = mix(vec3(.80, .95, .92), vec3(1.), smoothstep(.15, .75, foam)) - vec3(.09, .04, .04) * solid * (1. - smoothstep(.25, .62, v));
-    wc = mix(wc, fc, foam);
-    wo = max(wo, foam) * smoothstep(-.004, .002, d);
-    over(col, a, wc, wo);
-  }
-
-  gl_FragColor = vec4(col, a);
-}
-`
+  vec2 p=(gl_FragCoord.xy*2.-uRes)/uRes.y;
+  vec3 d=normalize(vec3(p.x,p.y*CP+FOC*SP,-(FOC*CP-p.y*SP))), c;
+  if(d.y>=-.0008) c=sky(d,false);
+  else {
+    float eye=EYE+.05*sin(uT*.9), t0=(eye-A*.5)/-d.y, t1=(eye+A*.5)/-d.y, s=t0; vec2 g;
+    // the walk into the waves: far out they are finer than a pixel and the flat sea will do
+    if(t0<70.){
+      float a=t0, b=t1, stp=(t1-t0)/9.; s=t1;
+      for(int i=0;i<9;i++){ float n=a+stp; if(eye+d.y*n<(sea(d.xz*n,6,.02,g)-.5)*A*uCalm){ s=n; break; } a=n; }
+      if(s<t1||a>=t1-stp*.5){ b=s; for(int i=0;i<4;i++){ float n=(a+b)*.5; if(eye+d.y*n<(sea(d.xz*n,6,.02,g)-.5)*A*uCalm) b=n; else a=n; } s=(a+b)*.5; }
+    } else s=eye/-d.y;
+    vec2 q=d.xz*s;
+    float h=sea(q,22,max(.004,s*.0016),g), k=A*uCalm;
+    // a touch: rings that run out over the water
+    vec2 ring=vec2(0.);
+    for(int i=0;i<3;i++){ float age=uDrop[i].z; if(age>4.) continue; vec2 v=q-uDrop[i].xy; float r=length(v)+.001, w=r-age*1.5-.1;
+      ring+=v/r*cos(w*13.)*exp(-w*w*5.)*exp(-age*1.1)*smoothstep(0.,.12,age); }
+    vec2 slope=g*k+ring*.28;
+    vec3 N=normalize(vec3(-slope.x,1.,-slope.y));
+    N=normalize(mix(N,vec3(0.,1.,0.),clamp(.30+.55*sqrt(s*.012),0.,.93)));
+    vec3 r=reflect(d,N); r.y=abs(r.y)+.002;
+    float F=.02+.98*pow(1.-max(dot(N,-d),0.),5.);
+    vec3 deep=mix(vec3(.0006,.006,.008),vec3(.004,.050,.054),smoothstep(-.1,.17,uRise));
+    c=sky(r,true)*F*1.25+deep*(1.+1.6*(h-.45));
+    // the sentence, in a gentler mirror, so it can be read
+    vec2 m=(g*k*(.050+.34*(1.-uSay)*(1.-uSay))+ring*.055)*uJit;
+    vec3 v=reflect(d,normalize(vec3(-m.x,1.,-m.y)));
+    vec2 uv=(proj(vec3(v.x,-abs(v.y),v.z))-uBox.xy)/vec2(uBox.z,-uBox.w);
+    float T=0.; if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.) T=texture(uText,uv).r;
+    float lit=.82+.36*smoothstep(-.05,.05,-g.y*k);
+    c=mix(c,c*.25,T*uSay*.9)+vec3(.94,.944,.846)*T*uSay*lit*1.25;
+    c=mix(c,sky(vec3(d.x,.003,d.z),false),(1.-exp(-pow(s/330.,1.6)))*.85); }
+  c*=1.05; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); c=pow(clamp(c,0.,1.),vec3(1./2.2));
+  vec2 vg=gl_FragCoord.xy/uRes-.5; c*=1.-.55*dot(vg,vg)*(1.-uDay);
+  // day: the light leaves the disc and runs out over sky and sea, a warm edge first, until all of it is the page's colour
+  if(uDay>0.){ float y=tan(uRise-PIT)*FOC, r=length((p-vec2(0.,y))*vec2(1.,.85)), far=length(vec2(uRes.x/uRes.y,.85+.85*y)), w=smoothstep(-.9,.55,uDay*(far+1.45)-.9-r);
+    c+=vec3(1.,.86,.62)*.55*w*(1.-w)*(1.-uDay*.6); c=mix(c,uMint,w*w*(3.-2.*w)); if(uDay>=1.) c=uMint; }
+  else c+=(hash(gl_FragCoord.xy+fract(uT)*61.)-.5)/160.;
+  o=vec4(c,1.); }`

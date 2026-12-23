@@ -13,6 +13,7 @@ import { IconA11y, IconChevron, IconClose, IconInstagram, IconMail, IconPhone, I
 import { Buoy } from './Tide'
 import { Glyph, Go, MenuGlyph, Say, Stage } from './ButtonParts'
 import { cue } from './btn'
+import { rollWithScroll } from './roll'
 
 const PRERENDER = typeof window !== 'undefined' && !!(window as unknown as { __PRERENDER__?: boolean }).__PRERENDER__
 
@@ -116,6 +117,12 @@ function Header() {
     return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf) }
   }, [])
 
+  // D306: the disc rolls with the scroll and rights itself when the page rests (roll.ts)
+  useEffect(() => {
+    const mark = pin.current?.querySelector<SVGElement>('[data-part="mark"]')
+    return mark && !PRERENDER ? rollWithScroll(mark) : undefined
+  }, [])
+
   const toggleMenu = () => setMenu((v) => !v)
   return (
     <header className="head" id="top">
@@ -199,12 +206,12 @@ function Footer() {
       </div>
       <div className="foot__sea">
         <div className="wrap foot__in">
-          <nav aria-label="בדף הבית">
-            <p className="foot__h" aria-hidden="true">SITE</p>
+          <nav aria-label="באתר">
+            <p className="foot__h" aria-hidden="true">באתר</p>
             {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           </nav>
           <nav aria-label="שירותים">
-            <p className="foot__h" aria-hidden="true">SERVICES</p>
+            <p className="foot__h" aria-hidden="true">שירותים</p>
             {ALSO.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           </nav>
         </div>

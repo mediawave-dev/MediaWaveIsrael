@@ -6,7 +6,7 @@
    mint on paper, white on the mint band. ---------- */
 .voice { --bar: var(--sun); display: grid; gap: 12px; max-width: 640px; padding-inline-start: 20px; border-inline-start: 6px solid var(--bar); }
 .voice__q { margin: 0; }
-.voice__q p { font: 400 clamp(1.375rem, 5.6vw, 1.875rem)/1.3 var(--display); text-wrap: balance; }
+.voice__q p { font: 400 clamp(1.375rem, 5.6vw, 1.875rem)/1.3 var(--voice); text-wrap: balance; }
 .voice__q b { font-weight: 700; }
 /* who and where: one quiet line, the name a step heavier */
 .voice__by { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font-size: .9375rem; line-height: 1.6; color: var(--ink-2); }

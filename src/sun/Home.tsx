@@ -13,10 +13,11 @@ import './lead.css'
 import Wheel from './Wheel'
 import Reviews from './Reviews'
 import Also from './Also'
+import Kinds from './Kinds'
 import { Buoy, Tide, useRise } from './Tide'
 import { GoogleLine, Signature, SpeedCheck, VoiceAt } from './Proof'
 import { ABOUT, CHAT, CONTACT, CUSTOM, FAQ, HERO, LAUNCH, OFFER, PITCH, PROCESS, WA } from './content'
-import { IconChevron, IconChevrons, IconInstagram, IconMail, IconPhone, IconWhatsApp } from './icons'
+import { IconChevron, IconInstagram, IconMail, IconPhone, IconWhatsApp } from './icons'
 import { Glyph, Go, Say, Stage } from './ButtonParts'
 import { cue, keepFlowing } from './btn'
 import { back, seg, soft, useStage } from './stage'
@@ -29,15 +30,6 @@ const wa = (placement: string) => () => track('whatsapp_click', { placement })
 export function H2({ id, children }: { id?: string; children: string }) {
   const [lead, bold] = children.includes('|') ? children.split('|') : ['', children]
   return <h2 id={id} className="h2">{lead}<b>{bold}</b></h2>
-}
-
-/** Line drawings for the three kinds of site: black outline, one yellow part (Libra's icon language). */
-/** Each kind's own page. The key is the kind's tone, which every version of the copy keeps. */
-const KIND_HREF: Record<string, string> = { sun: '/services/landing-pages/', blue: '/services/building-websites/', coral: '/services/program-sites/' }
-const KIND_ICON: Record<string, JSX.Element> = {
-  sun: (<><rect x="14" y="6" width="20" height="36" rx="3" /><path d="M19 13h10M19 18h7" /><rect className="fill" x="19" y="27" width="10" height="6" rx="3" /></>),
-  blue: (<><rect x="6" y="10" width="36" height="26" rx="3" /><path d="M6 17h36M18 42h12M24 36v6" /><rect className="fill" x="11" y="22" width="11" height="9" rx="1.5" /><path d="M27 23h10M27 28h7" /></>),
-  coral: (<><circle className="fill" cx="24" cy="15" r="6" /><path d="M11 40c1-8 6-12 13-12s12 4 13 12" /><path d="M33 9l2 2 4-5" /></>),
 }
 
 /** D275 (Nati: "קודם החיצים מתחילים באמצע וזזים שמאלה עד שנעלמים, ואז מופיע הכיתוב של ההודעה, ואז האייקון של וואטסאפ,
@@ -91,25 +83,14 @@ function About() {
   )
 }
 
+/** The page's one dark stage (D306, Kinds.tsx): the night sea of the opener, once more, under three real pages. */
 function Offer() {
   return (
-    <section id="offer" className="band band--cream" aria-labelledby="offer-h">
-      <Buoy at="top" to="offer" label="לחלק הבא, מה אתם צריכים" />
+    <section id="offer" className="band band--deep" aria-labelledby="offer-h">
       <div className="wrap">
         <H2 id="offer-h">{OFFER.h2}</H2>
-        <ul className="kinds">
-          {OFFER.kinds.map((k) => (
-            <li key={k.name} className="kind">
-              <span className="ring" aria-hidden="true">
-                <svg viewBox="0 0 48 48" width="56" height="56" focusable="false">{KIND_ICON[k.tone]}</svg>
-              </span>
-              <h3 className="h3"><a className="kind__link" href={KIND_HREF[k.tone]} onClick={() => track('cta_click', { placement: `offer_${k.tone}` })}><span>{k.name}</span><IconChevrons /></a></h3>
-              <p>{k.line}</p>
-            </li>
-          ))}
-        </ul>
+        <Kinds />
         <p className="about__close offer__close"><span>{OFFER.close[0]}</span> <b>{OFFER.close[1]}</b></p>
-        <Also />
       </div>
     </section>
   )
@@ -165,7 +146,6 @@ function Process() {
         <VoiceAt place="steps" />
         <div className="band__cta"><WhatsAppButton placement="process" /></div>
       </div>
-      <Buoy at="bottom" to="faq" label="לחלק הבא, שאלות שחוזרות" />
     </section>
   )
 }
@@ -645,6 +625,7 @@ export default function Home() {
       <VoiceAt place="hero" />
       <About />
       <Offer />
+      <Also />
       <Custom />
       <Process />
       <Reviews />

@@ -8,6 +8,7 @@
     "generate-seo": "node scripts/generate-seo.mjs",
     "generate:og": "node scripts/generate-og-image.mjs",
     "generate:favicons": "node scripts/generate-favicons.mjs",
+    "prebuild": "npm test",
     "build": "node scripts/generate-seo.mjs && node scripts/generate-favicons.mjs && tsc -b && vite build && node scripts/prerender.mjs",
     "build:k": "node scripts/generate-seo.mjs --legacy && node scripts/generate-favicons.mjs && tsc -b && vite build --mode look-k --outDir dist-k && node scripts/prerender.mjs --dist dist-k",
     "build:m": "node scripts/generate-seo.mjs --legacy && node scripts/generate-favicons.mjs && tsc -b && vite build --mode look-m --outDir dist-m && node scripts/prerender.mjs --dist dist-m",
@@ -17,6 +18,7 @@
     "rive:hero": "node design/rive/hero/build-hero.mjs --riv",
     "rive:lens": "node design/rive/lens/build-lens.mjs --riv",
     "audit:overlap": "node scripts/overlap-audit.mjs",
+    "test": "node --test tests/*.test.mjs && node design/audit/sun/qa/lead-check.mjs --no-browser",
     "lint": "eslint .",
     "preview": "vite preview",
     "migrate": "tsx scripts/migrate-to-sanity.ts"

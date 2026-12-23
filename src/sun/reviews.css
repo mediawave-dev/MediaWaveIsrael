@@ -6,7 +6,7 @@
 /* the summary: G, the score, the stars over the count */
 .reviews__sum { display: flex; justify-content: center; align-items: center; gap: 14px; margin-block: -8px 32px; }
 .reviews__g { inline-size: 40px; block-size: 40px; flex: none; }
-.reviews__score { font: 700 clamp(2.75rem, 11vw, 3.75rem)/1 var(--display); }
+.reviews__score { font: 700 clamp(2.75rem, 11vw, 3.75rem)/1 var(--voice); }
 .reviews__of { display: grid; gap: 4px; justify-items: start; }
 /* Google's attribution, as its terms ask: "Google Maps" in English, unchanged, on one line */
 .reviews__maps { display: inline-flex; align-items: center; min-block-size: 32px; font-size: .9375rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; text-underline-offset: 4px; }
@@ -38,7 +38,7 @@
 .rev { position: relative; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 22px 14px; border-radius: 22px; background: var(--paper); box-shadow: 0 16px 34px -18px rgba(19, 36, 31, .45), 0 2px 6px -2px rgba(19, 36, 31, .12); }
 .rev__by { display: grid; justify-items: center; gap: 8px; }
 /* Google's default avatar: the author's initial on a disc */
-.rev__face { flex: none; display: grid; place-items: center; inline-size: 42px; block-size: 42px; border-radius: 50%; background: var(--sun); color: var(--ink); font: 700 1.125rem/1 var(--display); }
+.rev__face { flex: none; display: grid; place-items: center; inline-size: 42px; block-size: 42px; border-radius: 50%; background: var(--sun); color: var(--ink); font: 700 1.125rem/1 var(--voice); }
 .rev__who { display: grid; min-inline-size: 0; flex: 1; line-height: 1.35; }
 .rev__name { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; text-underline-offset: 3px; }
 @media (hover: hover) { a.rev__name:hover { text-decoration: underline; } }

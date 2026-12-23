@@ -1,0 +1,112 @@
+/* sun · "what do you need?" (Kinds.tsx, D306): the page's one dark stage. Everything on it reads --p, the progress that
+   stage.ts writes on each kind from its own place on the screen, with 1 as the fallback: without scripts, in the prerender,
+   with ?calm=1 and with "ללא אנימציות" the page stands at its form, the kitchen is finished and the questions are answered.
+   Only transform, opacity and clip-path move. */
+
+/* ---------- the night: the opener's sea, from its horizon down ---------- */
+.band--deep { --deep-a: #0B1F24; --deep-b: #040C10; position: relative; z-index: 2; overflow-x: clip; color: #fff; background: linear-gradient(var(--deep-a), #07161B 46%, var(--deep-b)); }
+.band--deep.band--deep.band--deep.band--deep { padding-block: 64px 72px; }
+.band--deep::before, .band--deep::after { content: ""; position: absolute; inset-inline: 0; height: var(--wave-h); pointer-events: none; }
+.band--deep::before { bottom: calc(100% - 2px); background: var(--deep-a); -webkit-mask: var(--wave-up) center / 100% 100% no-repeat; mask: var(--wave-up) center / 100% 100% no-repeat; }
+.band--deep::after { top: calc(100% - 2px); background: var(--deep-b); -webkit-mask: var(--wave-down) center / 100% 100% no-repeat; mask: var(--wave-down) center / 100% 100% no-repeat; }
+.band--deep.band--deep :is(.h2, .h3, .about__close) :is(a, b, span, svg), .band--deep.band--deep :is(.h2, .h3) { color: #fff; }
+.band--deep :focus-visible { outline-color: #fff; }
+.band--deep .offer__close { margin-block-start: 76px; }
+
+/* ---------- a kind: its scene, its name, its line ---------- */
+.kds { display: grid; gap: 76px; margin-block-start: 8px; }
+.kd { position: relative; display: grid; justify-items: center; }
+.kd__art { position: relative; width: 100%; margin-block-end: 26px; }
+.kd__scene { position: relative; height: 100%; }
+.kd__link { display: inline-flex; align-items: center; gap: 8px; }
+.kd__link::after { content: ""; position: absolute; inset: -8px; z-index: 3; }
+.kd__link svg { flex: none; transition: transform .25s var(--ease); }
+.kd__link:focus-visible { outline: none; }
+.kd:has(.kd__link:focus-visible) { outline: 3px solid #fff; outline-offset: 8px; border-radius: 6px; }
+@media (hover: hover) { .kd:hover .kd__link svg { transform: translateX(-4px); } }
+.kd__line { margin-block-start: 6px; max-width: 21em; line-height: 1.55; color: #CBDAD7; text-wrap: pretty; }
+
+/* ---------- a landing page: one sheet on a leaning track, from its promise down to its form ---------- */
+.kd__scene--page { --win: 470px; --w: 268px; --long: calc(var(--w) * 7.316); height: var(--win); }
+.kd__run { position: absolute; inset-block: 0; inset-inline: calc(50% - 50vw); overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 13%, #000 84%, transparent); mask: linear-gradient(transparent, #000 13%, #000 84%, transparent); }
+.kd__sheet {
+  --t: clamp(0, calc((var(--p, 1) - .2) / .68), 1);
+  --e: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
+  position: absolute; top: 0; left: calc(50% - var(--w) / 2); width: var(--w); max-width: none; height: var(--long); border-radius: 14px;
+  /* the lean turns around the window's middle, then the sheet slides along its own length: the track stays in place */
+  transform-origin: 50% calc(var(--win) / 2);
+  transform: rotate(-5deg) translateY(calc(var(--win) * .16 - var(--e) * (var(--long) - var(--win) * .6)));
+  will-change: transform;
+}
+.kd__slip {
+  --t: clamp(0, calc((var(--p, 1) - .84) / .16), 1);
+  --e: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
+  position: absolute; bottom: 13%; inset-inline: 0; margin-inline: auto; width: 252px; padding: 14px 18px 15px;
+  display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; text-align: start;
+  background: #fff; color: var(--ink); border-radius: 18px; box-shadow: 0 22px 40px -14px rgba(0, 0, 0, .55), 0 0 0 1px rgba(19, 36, 31, .08);
+  transform: translateY(calc((1 - var(--e)) * 64px)) scale(calc(.9 + .1 * var(--e))); opacity: var(--e);
+}
+.kd__slip i { grid-row: span 2; width: 14px; height: 14px; border-radius: 50%; background: #12CCBC; box-shadow: 0 0 0 6px #D3F5F1; margin-inline: 6px 2px; }
+.kd__slip b { font: 700 1.1875rem/1.2 var(--voice); }
+.kd__slip span { font-size: .9375rem; line-height: 1.35; color: var(--ink-text); }
+
+/* ---------- an image site: the wide page, cut by the edge of the screen, and its phone page over it ---------- */
+.kd__scene--site { height: 372px; }
+.kd__wide { position: absolute; top: 0; inset-inline-start: 6px; width: 528px; aspect-ratio: 8 / 5; border-radius: 12px; overflow: hidden; background: #F6F1EB; }
+.kd__wide > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.kd__wide canvas { opacity: 0; }
+.kd__wide canvas[data-on] { opacity: 1; }
+.kd__small {
+  --t: clamp(0, calc((var(--p, 1) - .62) / .34), 1);
+  --e: calc(1 - (1 - var(--t)) * (1 - var(--t)) * (1 - var(--t)));
+  position: absolute; bottom: 0; inset-inline-start: 22px; width: 124px; max-width: none; border-radius: 12px; box-shadow: 0 0 0 5px #07161B, 0 26px 40px -10px rgba(0, 0, 0, .6);
+  transform: translateY(calc((1 - var(--e)) * 90px)) rotate(calc(3deg + (1 - var(--e)) * 7deg)); opacity: clamp(0, calc(var(--t) * 3), 1);
+}
+
+/* ---------- a program's site: what holds the hesitating one back, answered on the page ---------- */
+.kd__scene--ask { height: auto; display: grid; justify-items: center; }
+.kd__ask { width: min(100%, 326px); padding: 20px 22px 22px; text-align: start; background: #FBF7EE; color: var(--ink); border-radius: 14px; transform: rotate(2.4deg); }
+.kd__asktop { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-block-end: 14px; border-block-end: 2px solid var(--ink); }
+.kd__asktop b { font: 700 1.25rem/1.2 var(--voice); }
+.kd__asktop span { flex: none; padding: 1px 9px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--ink); font-size: .8125rem; line-height: 1.5; }
+.kd__ask li {
+  --t: clamp(0, calc((var(--p, 1) - .34 - var(--i) * .13) / .15), 1);
+  --e: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
+  position: relative; display: grid; padding-block: 12px 11px; border-block-end: 1px solid #DDD5C4;
+}
+.kd__ask li b { font: 700 1.25rem/1.25 var(--voice); transform: translateY(calc((1 - var(--e)) * 13px)); }
+.kd__ask li span { font-size: 1rem; line-height: 1.45; color: #0B6B61; clip-path: inset(0 0 0 calc((1 - var(--e)) * 100%)); }
+.kd__join {
+  --t: clamp(0, calc((var(--p, 1) - .87) / .12), 1);
+  position: relative; isolation: isolate; margin-block-start: 18px; padding-block: 12px; border-radius: 99px; text-align: center; font: 700 1.125rem/1.3 var(--display); color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink); overflow: hidden;
+}
+.kd__join::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #12CCBC; border-radius: inherit; transform: scaleX(var(--t)); transform-origin: right; }
+
+/* between a phone and a computer the wide page fits whole, so it stands in the middle */
+@media (min-width: 600px) and (max-width: 999px) {
+  .kd__scene--site { width: 560px; height: 392px; margin-inline: auto; }
+  .kd__wide { inset-inline: 0; width: 100%; }
+  .kd__small { inset-inline-start: -20px; }
+}
+
+/* ---------- the wide screen: the three lie side by side on one dark table, each at its own size ---------- */
+@media (min-width: 1000px) {
+  .band--deep.band--deep.band--deep.band--deep { padding-block: 104px 112px; }
+  .kds { --all: min(100vw - 72px, 1420px); grid-template-columns: minmax(0, .86fr) minmax(0, 1.78fr) minmax(0, 1fr); gap: 44px; width: var(--all); margin-inline: calc(50% - var(--all) / 2) !important; }
+  .kd { align-content: start; }
+  .kd__art { height: 540px; display: grid; margin-block-end: 34px; }
+  .kd__scene--page { --win: 540px; --w: 286px; }
+  .kd__run { inset-inline: -30px; }
+  .kd__scene--site { height: auto; align-self: end; aspect-ratio: 640 / 452; }
+  .kd__wide { inset-inline: 0; width: 100%; }
+  .kd__small { width: 23%; inset-inline-start: -2.5%; }
+  .kd__scene--ask { height: auto; align-self: end; padding-block-end: 12px; }
+  .kd__ask { width: min(100%, 360px); }
+}
+
+/* ---------- the accessibility panel ---------- */
+html.high-contrast .band--deep { --deep-a: #000; --deep-b: #000; background: #000; }
+html.high-contrast .kd__line { color: #fff; }
+html.high-contrast :is(.kd__ask, .kd__slip) { background: #fff; color: #000; }
+html.high-contrast :is(.kd__ask li span, .kd__slip span) { color: #000; }
