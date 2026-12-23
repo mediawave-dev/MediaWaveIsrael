@@ -71,13 +71,14 @@ export const CHAT = {
   message: (kind: string, example: string) => `היי, ${kind} ${example}`,
 }
 
-/** D296: the opener's sentence, Nati's words (18.11.2026). `split` is the statement's two lines, `last` the word the marker goes under.
+/** The opener (D306, "the horizon", Nati's pick of four drafts 23.12.2026). `water` is the sentence's two lines, seen only as a
+    reflection in the sea; `hi` and `say` are his whole sentence (D296, 18.11.2026), for a screen reader: on the screen the
+    disc of the logo says the name.
     D297: the two small controls are English micro-labels (his rule for interface hints), each with a Hebrew name for a screen reader. */
 export const OPENER = {
   hi: 'היי אנחנו MediaWave,',
   say: 'ואנחנו טובים בלהביא לכם לקוחות.',
-  split: ['ואנחנו טובים', 'בלהביא לכם לקוחות.'],
-  last: 'לקוחות',
+  water: ['אנחנו טובים', 'בלהביא לכם לקוחות.'] as const,
   skip: 'Skip',
   skipAria: 'דילוג על הפתיחה',
   /** the sound control's three states: waiting for a touch (a finger, then a mouse), on, off */
@@ -129,11 +130,25 @@ export const OFFER = {
   close: ['אתם יודעים מה אתם רוצים שיקרה.', 'אנחנו נעזור לזה לקרות.'],
 }
 
+/** D306: the few words drawn inside the three scenes (Kinds.tsx). The program is an example, and says so. */
+export const KINDS = {
+  slip: ['פנייה חדשה', 'הגיעה עכשיו מהדף שלכם'],
+  program: 'תוכנית הליווי שלכם',
+  sample: 'דוגמה',
+  asks: [
+    ['זה בכלל מתאים לי?', 'כתוב למי כן, וגם למי לא.'],
+    ['מה עושים שם?', 'שמונה מפגשים, ומה קורה בכל אחד.'],
+    ['כמה זה עולה?', 'המחיר כתוב, בלי להתקשר.'],
+    ['ומתי מתחילים?', 'התאריך של המחזור הבא.'],
+  ],
+  join: 'אני רוצה להירשם',
+}
+
 export const PROCESS = {
   h2: 'איך זה |עובד?',
   steps: [
     { title: 'שיחה', line: 'אתם מספרים מה אתם מוכרים, ומה עוצר היום את הלקוחות שלכם מלפנות.' },
-    { title: 'חומרים', line: 'אתם שולחים את הטקסט ואת התמונות שיש לכם. אין טקסט? אנחנו כותבים אותו יחד איתכם, וזה כלול במחיר.' },
+    { title: 'חומרים', line: 'אתם שולחים את הטקסט ואת התמונות שיש לכם. אין טקסט? אנחנו כותבים אותו יחד איתכם. בדף נחיתה זה כלול במחיר.' },
     { title: 'עיצוב', line: 'לפני שאנחנו בונים, אתם רואים את הדף מעוצב ומאשרים אותו. שני סבבי תיקונים כלולים במחיר.' },
     { title: 'בנייה', line: 'אנחנו בונים דף שנפתח מהר בטלפון, ומחברים אותו לוואטסאפ ולמודעות שלכם.' },
   ],
@@ -181,6 +196,14 @@ export const ALSO_MORE = {
     { slug: 'seo-promotion', name: 'קידום בגוגל', line: 'עבודה חודשית כדי שמי שמחפש את מה שאתם עושים יגיע אליכם.' },
     { slug: 'chatbots', name: 'צ׳אטבוט לעסק', line: 'עונה ללקוחות גם כשאתם בפגישה.' },
   ],
+}
+/** D306: the few words drawn inside the four small scenes (Also.tsx). */
+export const ALSO_ART = {
+  query: 'שיפוץ מטבח ברעננה',
+  found: ['האתר שלכם', 'העבודות שלכם, וגם מחירים'],
+  meeting: 'פגישה',
+  ask: 'אתם פתוחים ביום שישי?',
+  answer: 'כן, עד אחת. לשמור לכם מקום?',
 }
 export const ALSO = [
   { href: '/services/landing-pages/', label: 'דפי נחיתה' },

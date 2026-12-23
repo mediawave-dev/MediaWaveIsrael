@@ -71,3 +71,9 @@ design/media/
 
 # Cloudflare Pages Functions secrets for local dev (wrangler)
 .dev.vars
+
+# films of the opener drafts (21 MB): local only
+design/opener-drafts/
+
+# pictures the opener checks take
+/out/

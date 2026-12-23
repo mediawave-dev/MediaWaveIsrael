@@ -3,10 +3,13 @@
  *
  * GET  answers { ready }: whether this deployment can mail an enquiry. The form asks once and decides
  *      at run time; until the settings exist it keeps handing its message to WhatsApp, as before.
- * POST mails one enquiry to the studio through Cloudflare Email Sending (REST API). A send to a verified
- *      destination address is free on every plan and needs no third party.
+ * POST mails one enquiry to the studio. A send to a verified destination address is free on every plan of
+ *      Cloudflare and needs no third party.
  *
- * Settings on the Pages project (never in the code, never from the request):
+ * Two ways out, the first that is set up wins (D306):
+ *   MAIL            a service binding to the Worker mediawave-mail (workers/mail). No key anywhere: that Worker holds
+ *                   the mail binding, has no public address, and can write to one inbox only.
+ *   or the REST API, with these settings on the Pages project (never in the code, never from the request):
  *   CF_ACCOUNT_ID   the account id (32 hex characters)
  *   LEAD_TOKEN      secret: an API token that may send email. Its own variable, so setting up the
  *                   dashboard (/api/stats has STATS_TOKEN) never switches the form over by accident
@@ -28,7 +31,10 @@ interface AnalyticsEngineDataset {
   writeDataPoint(point: { indexes?: string[]; blobs?: string[]; doubles?: number[] }): void
 }
 
+interface Fetcher { fetch(input: string, init?: RequestInit): Promise<Response> }
+
 interface Env {
+  MAIL?: Fetcher
   CF_ACCOUNT_ID?: string
   LEAD_TOKEN?: string
   LEAD_TO?: string
@@ -92,7 +98,28 @@ function phoneDigits(v: string): string {
   return /^0\d{8,9}$/.test(d) || /^1\d{9}$/.test(d) ? d : ''
 }
 
-/** the settings, or null while any of them is missing or malformed (the form then stays on WhatsApp) */
+interface Letter { subject: string; text: string; html: string }
+/** hands one letter to the mail service */
+type Post = (letter: Letter, signal: AbortSignal) => Promise<Response>
+
+/** the way out that is set up, or null while there is none (the form then stays on WhatsApp) */
+function wayOut(env: Env): Post | null {
+  const mail = env.MAIL
+  if (mail && typeof mail.fetch === 'function') {
+    return (letter, signal) => mail.fetch('https://mediawave-mail/', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(letter), signal,
+    })
+  }
+  const set = settings(env)
+  return set && ((letter, signal) => fetch(`https://api.cloudflare.com/client/v4/accounts/${set.account}/email/sending/send`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${set.token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ to: set.to, from: { address: set.from, name: 'פנייה מהאתר' }, ...letter }),
+    signal,
+  }))
+}
+
+/** the REST way's settings, or null while any of them is missing or malformed */
 function settings(env: Env) {
   const account = (env.CF_ACCOUNT_ID ?? '').trim()
   const token = (env.LEAD_TOKEN ?? '').trim()
@@ -199,15 +226,15 @@ function when(now = new Date()): string {
 interface SendResult {
   success?: boolean
   result?: { delivered?: string[]; queued?: string[]; permanent_bounces?: string[] } | null
-  errors?: { code?: number }[]
+  errors?: { code?: number | string }[]
 }
 
-/** ready = the settings exist, the mail service is not refusing every send, and the hour is not full */
-export const onRequestGet: Handler = ({ env }) => json({ ready: settings(env) !== null && !resting() && !full() })
+/** ready = there is a way out, the mail service is not refusing every send, and the hour is not full */
+export const onRequestGet: Handler = ({ env }) => json({ ready: wayOut(env) !== null && !resting() && !full() })
 
 export const onRequestPost: Handler = async ({ request, env }) => {
-  const set = settings(env)
-  if (!set) return refuse('not_configured', 503)
+  const send = wayOut(env)
+  if (!send) return refuse('not_configured', 503)
   if (!fromOurPages(request)) return refuse('origin', 403)
   if (!(request.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) return refuse('type', 415)
 
@@ -274,19 +301,8 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), SEND_TIMEOUT_MS)
   try {
-    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${set.account}/email/sending/send`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${set.token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        to: set.to,
-        from: { address: set.from, name: 'פנייה מהאתר' },
-        // who and how to reach them, readable in a phone's inbox without opening the mail
-        subject: `${name}, ${phone}`,
-        text,
-        html,
-      }),
-      signal: abort.signal,
-    })
+    // the subject: who and how to reach them, readable in a phone's inbox without opening the mail
+    const res = await send({ subject: `${name}, ${phone}`, text, html }, abort.signal)
     status = res.status
     out = (await res.json().catch(() => null)) as SendResult | null
   } catch {

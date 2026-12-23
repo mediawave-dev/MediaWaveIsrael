@@ -1,41 +1,45 @@
-/* sun · the type (D249; faces D264, D269, D274).
-   One Hebrew voice, EFT Artzisraeli, everywhere (D274, Nati's pick 4 of five styles, 15.11.2026: "תנסה לשים את הפונט של
-   הכותרות גם בתוכן, אבל שיהיה פחות מודגש. ככה תהיה אחידות וייחודיות לאתר"). The font has one cut, so the hierarchy is
-   said by size and tone: the headings stand 10% larger ("MW Head XL", sun.css), the running text 6% smaller ("MW Text")
-   and in a softer ink (sun.css, --ink-text). Saira Semi Condensed SemiBold says every Latin letter, narrow and square
-   like Artzisraeli's.
-   The EFT file in public/fonts/eft is a subset (Hebrew letters, digits, punctuation; its Latin is a serif that does not
-   belong here), made with fontTools from Nati's licensed copy in OneDrive\Fonts\עברית\Lampner. Saira is OFL (licence
-   beside the file), subset the same way:
-     python -m fontTools.subset SairaSemiCondensed-600.ttf --unicodes="U+0041-005A,U+0061-007A,U+00C0-00FF" --flavor=woff2 --layout-features='*'
-   Saira's size-adjust stands its capitals a hair above the Hebrew beside them (90% beside Artzisraeli at 100%).
-   History: Tirosh (D264), then David Libre (D269, Bold from D272), then Artzisraeli for the text too (D274). */
+/* sun · the type (D306, Nati 23.12.2026: "תשאיר את הפונט הקודם רק על המדבקה... בכל שאר האתר תשים את שני הפונטים האלה
+   בצורה חכמה", and 24.12.2026: all the English in the same hand). One hand for the whole site in both languages, Otiyot
+   Shir, Nati's own face: his Otiyot Simple, a book Hebrew with pen-cut ends and a diamond full stop, now with kerning,
+   the marks (@ © ™ …) and a Latin drawn to its weight and height. Two cuts, and the cut says what a thing is:
+     Regular   what is read: the text, the light lead-in of a heading, a question before it is opened
+     Bold      what is said and what is pressed: the point of a heading, names, numbers, buttons, the menu, stress in a text
+   Three families of the same files, only their size differs: "MW Voice" the headings, "MW Head" buttons and labels,
+   "MW Text" the running text. The letters are 27% wider and 18% taller than those of the faces before them, so the sizes
+   here (90, 86, 83%) keep the lines and the heights the page was built on.
+   Each cut is two files: the Hebrew with digits and marks (preloaded, scripts/prerender.mjs), and the Latin, which comes
+   when a page has a Latin letter. No letters with accents: those fall to Arial.
+   Every face of one weight has the same weight range on purpose: Chrome groups a family's faces by equal ranges and
+   picks one group per weight (D292).
+     python -m fontTools.subset OtiyotShir-Bold.ttf --layout-features=kern --flavor=woff2 --unicodes="<the range below>"
+   The fallbacks are Arial at the measured width of each cut, so the swap barely moves a line.
+   History: headings Tirosh (D264), David Libre (D269), EFT Artzisraeli (D274); text EFT OffSet Bold (D281),
+   mediawave-font7 Bold (D292), Assistant Bold (D294); Latin Saira Semi Condensed (D269 to D306). */
 
-/* headings, buttons, labels, every weight: Artzisraeli for Hebrew, digits and punctuation */
-@font-face { font-family: "MW Head"; src: url("/fonts/eft/artzisraeli.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0020-0040, U+005B-0060, U+007B-007E, U+00A0, U+05BE, U+05D0-05EA, U+05F3-05F4, U+20AA, U+2010-2027; }
-/* headings, Latin letters: Saira Semi Condensed SemiBold */
-@font-face { font-family: "MW Head"; src: url("/fonts/saira/saira-semi-condensed-600.woff2") format("woff2"); font-weight: 100 900; font-display: swap; size-adjust: 90%; unicode-range: U+0041-005A, U+0061-007A; }
-/* the fallbacks: Arial set to the measured width of each face on this page's own text (12.11.2026), so the swap moves nothing */
-@font-face { font-family: "MW Head Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 900; size-adjust: 91.5%; }
-@font-face { font-family: "MW Head Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 100 500; size-adjust: 107%; }
+/* the headings, the closing lines, names, a client's words */
+@font-face { font-family: "MW Voice"; src: url("/fonts/otiyot-shir/otiyot-shir-regular-hebrew.woff2") format("woff2"); font-weight: 100 500; font-display: swap; size-adjust: 90%; unicode-range: U+0020-0040, U+005B-0060, U+007B-007E, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+05BE, U+05D0-05EA, U+05F3-05F4, U+2010-2014, U+2018-201E, U+2022, U+2026, U+20AA, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "MW Voice"; src: url("/fonts/otiyot-shir/otiyot-shir-regular-latin.woff2") format("woff2"); font-weight: 100 500; font-display: swap; size-adjust: 90%; unicode-range: U+0041-005A, U+0061-007A; }
+@font-face { font-family: "MW Voice"; src: url("/fonts/otiyot-shir/otiyot-shir-bold-hebrew.woff2") format("woff2"); font-weight: 600 900; font-display: swap; size-adjust: 90%; unicode-range: U+0020-0040, U+005B-0060, U+007B-007E, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+05BE, U+05D0-05EA, U+05F3-05F4, U+2010-2014, U+2018-201E, U+2022, U+2026, U+20AA, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "MW Voice"; src: url("/fonts/otiyot-shir/otiyot-shir-bold-latin.woff2") format("woff2"); font-weight: 600 900; font-display: swap; size-adjust: 90%; unicode-range: U+0041-005A, U+0061-007A; }
+@font-face { font-family: "MW Voice Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 100 500; size-adjust: 122%; }
+@font-face { font-family: "MW Voice Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 900; size-adjust: 104.6%; }
 
-/* the headings (h1 to h4): the same faces, 10% larger (D274) */
-@font-face { font-family: "MW Head XL"; src: url("/fonts/eft/artzisraeli.woff2") format("woff2"); font-weight: 100 900; font-display: swap; size-adjust: 110%; unicode-range: U+0020-0040, U+005B-0060, U+007B-007E, U+00A0, U+05BE, U+05D0-05EA, U+05F3-05F4, U+20AA, U+2010-2027; }
-@font-face { font-family: "MW Head XL"; src: url("/fonts/saira/saira-semi-condensed-600.woff2") format("woff2"); font-weight: 100 900; font-display: swap; size-adjust: 99%; unicode-range: U+0041-005A, U+0061-007A; }
-@font-face { font-family: "MW Head XL Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 100 900; size-adjust: 100.6%; }
+/* buttons, the menu, labels */
+@font-face { font-family: "MW Head"; src: url("/fonts/otiyot-shir/otiyot-shir-regular-hebrew.woff2") format("woff2"); font-weight: 100 500; font-display: swap; size-adjust: 86%; unicode-range: U+0020-0040, U+005B-0060, U+007B-007E, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+05BE, U+05D0-05EA, U+05F3-05F4, U+2010-2014, U+2018-201E, U+2022, U+2026, U+20AA, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "MW Head"; src: url("/fonts/otiyot-shir/otiyot-shir-regular-latin.woff2") format("woff2"); font-weight: 100 500; font-display: swap; size-adjust: 86%; unicode-range: U+0041-005A, U+0061-007A; }
+@font-face { font-family: "MW Head"; src: url("/fonts/otiyot-shir/otiyot-shir-bold-hebrew.woff2") format("woff2"); font-weight: 600 900; font-display: swap; size-adjust: 86%; unicode-range: U+0020-0040, U+005B-0060, U+007B-007E, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+05BE, U+05D0-05EA, U+05F3-05F4, U+2010-2014, U+2018-201E, U+2022, U+2026, U+20AA, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "MW Head"; src: url("/fonts/otiyot-shir/otiyot-shir-bold-latin.woff2") format("woff2"); font-weight: 600 900; font-display: swap; size-adjust: 86%; unicode-range: U+0041-005A, U+0061-007A; }
+@font-face { font-family: "MW Head Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 100 500; size-adjust: 116.5%; }
+@font-face { font-family: "MW Head Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 900; size-adjust: 100%; }
 
-/* the running text (D294, Nati 15.11.2026, from a board of the content faces he is usually offered, set on this site's
-   own text: "תממש את A"): Assistant Bold (Hafontia's Hebrew on Source Sans, SIL OFL, licence beside the files), one
-   cut for the whole text as font7 Bold and OffSet Bold were before it: soft ink for the text, full ink for emphasis.
-   Two files from @fontsource/assistant 5.3.0: its Hebrew subset as is, and its Latin subset cut down to digits and
-   punctuation, since Latin letters stay Saira as everywhere:
-     python -m fontTools.subset assistant-latin-700-normal.woff2 --unicodes="U+0020-0040,U+005B-0060,U+007B-00BF,U+2013-2014,U+2018-201D,U+2026" --flavor=woff2 --layout-features='*'
-   Its Hebrew letters stand at 0.571 em: at 95% they stand where font7's stood at 97% (and OffSet's at 96%), and its
-   lines run about the same length. Every face here has the same weight range on purpose: Chrome groups a family's
-   faces by equal weight ranges and picks one group per weight (D292).
-   History: EFT OffSet Bold (D281), mediawave-font7 Bold (D292). */
-@font-face { font-family: "MW Text"; src: url("/fonts/assistant/assistant-hebrew-700-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; size-adjust: 95%; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: "MW Text"; src: url("/fonts/assistant/assistant-punct-700.woff2") format("woff2"); font-weight: 100 900; font-display: swap; size-adjust: 95%; unicode-range: U+0020-0040, U+005B-0060, U+007B-00BF, U+2013-2014, U+2018-201D, U+2026; }
-@font-face { font-family: "MW Text"; src: url("/fonts/saira/saira-semi-condensed-600.woff2") format("woff2"); font-weight: 100 900; font-display: swap; size-adjust: 85%; unicode-range: U+0041-005A, U+0061-007A, U+00C0-00FF; }
-/* Arial Bold at Assistant Bold's width (its Hebrew letters' average advance at 95%), so the swap barely moves a line */
-@font-face { font-family: "MW Text Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 100 900; size-adjust: 93%; }
+/* the running text */
+@font-face { font-family: "MW Text"; src: url("/fonts/otiyot-shir/otiyot-shir-regular-hebrew.woff2") format("woff2"); font-weight: 100 500; font-display: swap; size-adjust: 83%; unicode-range: U+0020-0040, U+005B-0060, U+007B-007E, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+05BE, U+05D0-05EA, U+05F3-05F4, U+2010-2014, U+2018-201E, U+2022, U+2026, U+20AA, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "MW Text"; src: url("/fonts/otiyot-shir/otiyot-shir-regular-latin.woff2") format("woff2"); font-weight: 100 500; font-display: swap; size-adjust: 83%; unicode-range: U+0041-005A, U+0061-007A; }
+@font-face { font-family: "MW Text"; src: url("/fonts/otiyot-shir/otiyot-shir-bold-hebrew.woff2") format("woff2"); font-weight: 600 900; font-display: swap; size-adjust: 83%; unicode-range: U+0020-0040, U+005B-0060, U+007B-007E, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+05BE, U+05D0-05EA, U+05F3-05F4, U+2010-2014, U+2018-201E, U+2022, U+2026, U+20AA, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "MW Text"; src: url("/fonts/otiyot-shir/otiyot-shir-bold-latin.woff2") format("woff2"); font-weight: 600 900; font-display: swap; size-adjust: 83%; unicode-range: U+0041-005A, U+0061-007A; }
+@font-face { font-family: "MW Text Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 100 500; size-adjust: 112%; }
+@font-face { font-family: "MW Text Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 900; size-adjust: 96.5%; }
+
+/* the round sticker on the first screen, and nothing else: EFT Artzisraeli (Nati's licensed copy), the face the whole
+   site spoke in until D306 */
+@font-face { font-family: "MW Sticker"; src: url("/fonts/eft/artzisraeli.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }

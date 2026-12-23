@@ -1,24 +1,113 @@
-/* sun · the services beside the main offer (Also.tsx, D303). Quieter than the three kinds above them: a smaller
-   heading, rings of 72 px against their 104, smaller names, no button of their own. Hovers stay inside the card. */
+/* sun · the services beside the main offer (Also.tsx, ride.ts, D303, D306). Two forms:
+   the stage   the section holds the screen and the services ride in from the right on the sea as the page scrolls
+   the row     plain and finished: without scripts, with ?calm=1, with "ללא אנימציות" and on a screen under 540 px high.
+               Four across; on a phone one row that a finger pushes sideways, the next one always showing at the edge
+   html.rides is written before the first paint (index.html), so the longer section never moves the page. The scenes read
+   --p (stage.ts, ride.ts), 1 without scripts. */
 
-.also { margin-block-start: 72px; }
-.also__title { font: 400 clamp(1.625rem, 5.4vw, 2.375rem)/1.15 var(--display); margin-block-end: 32px; }
+/* ---------- the row ---------- */
+.also__sea { display: none; }
+.also__stage { width: 100%; max-width: 1180px; margin-inline: auto; padding-inline: var(--gutter); }
+.also__title { font: 400 clamp(1.625rem, 5.4vw, 2.375rem)/1.15 var(--voice); margin-block-end: 30px; }
 .also__title b { font-weight: 700; }
-.also__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px 14px; }
-.mini { position: relative; display: grid; justify-items: center; align-content: start; row-gap: 6px; }
-.ring.ring--s { width: 72px; height: 72px; margin: 4px 4px 8px; box-shadow: 0 0 0 4px #fff, 0 0 0 5.5px var(--sun), 0 10px 18px -12px rgba(23, 24, 28, .45); }
-.ring svg .dot { fill: var(--ink); stroke: none; }
-/* the name may take two lines on a phone: the chevrons stay at the end of its last word, not beside the block */
+.also__row { display: flex; gap: 14px; width: 100vw; margin-inline: calc(50% - 50vw) !important; padding: 10px 24px 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 24px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.also__row::-webkit-scrollbar { display: none; }
+.mini { position: relative; flex: 0 0 min(284px, 76vw); display: grid; justify-items: center; align-content: start; row-gap: 6px; scroll-snap-align: start; }
+.mini__art { display: grid; place-items: center; width: 100%; height: 226px; margin-block-end: 10px; }
 /* the whole card is the target (::after), and the name alone is 44 px tall too, without moving the layout */
-.mini__link { display: inline-block; padding-block: 11px; margin-block: -11px; font: 400 clamp(1.125rem, 3.8vw, 1.3125rem)/1.3 var(--display); color: var(--ink); text-wrap: balance; }
+.mini__link { display: inline-block; padding-block: 11px; margin-block: -11px; font: 400 clamp(1.1875rem, 4.4vw, 1.375rem)/1.3 var(--voice); color: var(--ink); text-wrap: balance; }
 .mini__link svg { display: inline-block; width: 15px; height: 15px; margin-inline-start: 6px; vertical-align: -1px; transition: transform .25s var(--ease); }
-.mini__link::after { content: ""; position: absolute; inset: -8px; }
+.mini__link::after { content: ""; position: absolute; inset: 0; }
 .mini__link:focus-visible { outline: none; }
-.mini:has(.mini__link:focus-visible) { outline: 3px solid var(--ink); outline-offset: 6px; border-radius: 6px; }
-.mini p { max-width: 24ch; font-size: .9375rem; line-height: 1.5; color: var(--ink-text); text-wrap: pretty; }
-@media (hover: hover) {
-  .mini:hover .mini__link svg { transform: translateX(-3px); }
+.mini:has(.mini__link:focus-visible) { outline: 3px solid var(--ink); outline-offset: -2px; border-radius: 10px; }
+.mini__line { max-width: 25ch; font-size: 1rem; line-height: 1.5; color: var(--ink-text); text-wrap: pretty; }
+@media (hover: hover) { .mini:hover .mini__link svg { transform: translateX(-3px); } }
+
+/* ---------- an old print: its picture walks ---------- */
+.al-photo { position: relative; width: 252px; padding: 9px 9px 10px; background: #FFFDF8; border-radius: 3px; transform: rotate(-3deg); box-shadow: 0 0 0 1px rgba(19, 36, 31, .07), 0 18px 30px -16px rgba(19, 36, 31, .5); }
+.al-photo :is(img, canvas) { display: block; width: 100%; height: auto; border-radius: 1px; }
+.al-photo canvas { position: absolute; inset: 9px 9px auto; width: calc(100% - 18px); aspect-ratio: 480 / 322; opacity: 0; }
+/* ---------- a tape: its reels turn ---------- */
+.al-tape { position: relative; width: 284px; margin-inline: -6px; }
+.al-tape :is(img, canvas) { display: block; width: 100%; height: auto; }
+.al-tape canvas { position: absolute; inset: 0; opacity: 0; }
+:is(.al-photo, .al-tape) canvas[data-on] { opacity: 1; }
+.al-tape:has(canvas[data-on]) img { visibility: hidden; }
+
+/* ---------- a search, and one result ---------- */
+.al-find { width: 252px; display: grid; gap: 11px; text-align: start; }
+.al-find__q { display: flex; align-items: center; gap: 10px; width: 100%; height: 50px; padding-inline: 16px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1.5px var(--ink), 0 14px 22px -16px rgba(19, 36, 31, .5); font: 400 1.0625rem/1 var(--text); color: var(--ink); }
+.al-find__q svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.al-find__type { --t: clamp(0, calc((var(--p, 1) - .16) / .5), 1); position: relative; white-space: nowrap; }
+.al-find__type span { display: block; padding-block: 4px; clip-path: inset(0 0 0 calc((1 - var(--t)) * 100%)); }
+.al-find__type i { position: absolute; top: 1px; bottom: 1px; left: calc((1 - var(--t)) * 100% - 4px); width: 2px; background: #0F8478; }
+.al-find__row { height: 34px; margin-inline: 14px; background: linear-gradient(#E1E9E6, #E1E9E6) 100% 4px / 62% 9px no-repeat, linear-gradient(#EDF2F0, #EDF2F0) 100% 21px / 88% 8px no-repeat; }
+.al-find__hit { --t: clamp(0, calc((var(--p, 1) - .7) / .26), 1); --e: calc(var(--t) * var(--t) * (3 - 2 * var(--t))); position: relative; isolation: isolate; width: 100%; display: grid; padding: 9px 14px 10px; }
+.al-find__hit::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; background: var(--sun); transform: scaleX(var(--e)); transform-origin: right; }
+.al-find__hit b { font: 700 1.125rem/1.3 var(--voice); color: var(--ink); }
+.al-find__hit span { font-size: .9375rem; line-height: 1.4; color: var(--ink-2); }
+
+/* ---------- an hour that is taken, and a question answered inside it ---------- */
+.al-day { position: relative; width: 256px; height: 214px; display: grid; grid-template: 152px 40px / 44px 1fr; column-gap: 8px; align-items: start; }
+.al-day__h { grid-column: 1; font: 400 .8125rem/1 var(--text); color: var(--ink-2); direction: ltr; }
+.al-day::before, .al-day::after { content: ""; position: absolute; inset-inline: 52px 0; height: 1px; background: var(--line); }
+.al-day::before { top: 6px; } .al-day::after { top: 158px; }
+.al-day__meet { grid-area: 1 / 2; width: 100%; height: 152px; margin: 6px 0 0 !important; padding: 9px 14px; text-align: start; background: var(--sun); border-inline-start: 5px solid var(--ink); border-radius: 4px 10px 10px 4px; font: 700 1.0625rem/1.2 var(--voice); color: var(--ink); }
+html[dir="rtl"] .al-day__meet { border-radius: 10px 4px 4px 10px; }
+.al-day__msg { --e: calc(var(--t) * var(--t) * (3 - 2 * var(--t))); position: absolute; margin: 0 !important; width: fit-content; max-width: 200px; padding: 8px 13px 9px; font-size: .9375rem; line-height: 1.35; text-align: start; transform: translateY(calc((1 - var(--e)) * 22px)) scale(calc(.92 + .08 * var(--e))); opacity: var(--e); box-shadow: 0 12px 20px -12px rgba(19, 36, 31, .5); }
+.al-day__msg--in { --t: clamp(0, calc((var(--p, 1) - .3) / .24), 1); top: 48px; inset-inline-start: 40px; background: #fff; color: var(--ink); border-radius: 4px 16px 16px 16px; transform-origin: 100% 0; }
+html[dir="rtl"] .al-day__msg--in { border-radius: 16px 4px 16px 16px; }
+.al-day__msg--out { --t: clamp(0, calc((var(--p, 1) - .66) / .24), 1); top: 98px; inset-inline-end: -8px; background: var(--ink); color: #fff; border-radius: 16px 4px 16px 16px; transform-origin: 0 0; }
+html[dir="rtl"] .al-day__msg--out { border-radius: 4px 16px 16px 16px; }
+
+@media (min-width: 1000px) {
+  .also__title { margin-block-end: 44px; }
+  .also__row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; width: auto; margin-inline: 0 !important; padding: 0; overflow: visible; }
+  .mini__art { height: 236px; margin-block-end: 16px; }
 }
-@media (min-width: 900px) {
-  .also__grid { grid-template-columns: repeat(4, 1fr); gap: 32px; }
+html.high-contrast .also :is(.mini__line, .al-find__hit span, .al-day__h) { color: #000; }
+html.high-contrast :is(.al-find__hit::before, .al-day__meet) { background: #fff; box-shadow: inset 0 0 0 2px #000; }
+
+/* ---------- the stage ---------- */
+@media (min-height: 540px) {
+  :root.rides:not(.calm, .disable-animations) .band.also:not(.band--cream):not(.band--blue) { position: relative; z-index: 2; height: 300vh; height: 300svh; padding: 0; }
+  /* the sea hangs into the next section as every coloured band does (D238) */
+  :root.rides:not(.calm, .disable-animations) .band.also::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 2px); height: var(--wave-h); background: #08564F; -webkit-mask: var(--wave-down) center / 100% 100% no-repeat; mask: var(--wave-down) center / 100% 100% no-repeat; pointer-events: none; }
+  :root.rides:not(.calm, .disable-animations) .also__stage { position: sticky; top: 0; height: 100vh; height: 100svh; max-width: none; padding: clamp(96px, 14vh, 132px) 0 0; overflow: clip; }
+  .rides:not(.calm, .disable-animations) .also__title { position: relative; margin: 0; padding-inline: 20px; }
+  .rides:not(.calm, .disable-animations) .also__sea { display: block; }
+  /* the sun and the sea are the logo's own picture: a disc, water in it, and the white line between them */
+  .also__sun { position: absolute; left: 50%; top: calc(var(--level, 60svh) - min(46svh, 40vw + 130px) * .74); width: min(46svh, 40vw + 130px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 26%, #E3F4EE, var(--sun) 78%); transform: translate3d(-50%, 0, 0); }
+  .also__sea svg { position: absolute; left: 0; max-width: none; will-change: transform; }
+  .also__far path { fill: #8FD3C6; }
+  .also__near stop:first-child { stop-color: #0F8478; } .also__near stop:last-child { stop-color: #08564F; }
+  .also__near path:last-child { fill: none; stroke: #fff; stroke-width: 5; }
+  .rides:not(.calm, .disable-animations) .also__row { position: absolute; inset: 0; display: block; width: auto; margin: 0 !important; padding: 0; overflow: visible; pointer-events: none; }
+  .rides:not(.calm, .disable-animations) .mini { position: absolute; top: 0; bottom: 0; left: 50%; width: min(86vw, 430px); margin-inline: 0; margin-left: calc(min(86vw, 430px) / -2); display: block; will-change: transform; }
+  .rides:not(.calm, .disable-animations) .mini__link::after { inset: -300px 0 0; }
+  .rides:not(.calm, .disable-animations) :is(.mini__link, .mini__art) { pointer-events: auto; }
+  /* before the script speaks: the first one stands in the middle, the others wait past the right edge */
+  .rides:not(.calm, .disable-animations) .mini:not(:first-child) { transform: translate3d(100vw, 0, 0); }
+  /* the thing's foot stands on the water */
+  .rides:not(.calm, .disable-animations) .mini__art { position: absolute; inset-inline: 0; bottom: calc(100% - var(--level, 60svh) - 5px); height: auto; margin: 0; align-items: end; transform-origin: 50% 100%; will-change: transform; }
+  .rides:not(.calm, .disable-animations) .mini__thing { zoom: var(--size, 1); animation: also-bob 4.6s ease-in-out infinite alternate; }
+  .rides:not(.calm, .disable-animations) .mini:nth-child(even) .mini__thing { animation-delay: -2.3s; }
+  /* and the words are in it */
+  .rides:not(.calm, .disable-animations) .mini__link { position: relative; top: calc(var(--level, 60svh) + var(--amp, 20px) + 20px); display: block; margin: 0; padding: 0; font: 700 clamp(1.75rem, 7.6vw, 2.75rem)/1.12 var(--voice); color: #fff; }
+  .rides:not(.calm, .disable-animations) .mini__line { position: relative; top: calc(var(--level, 60svh) + var(--amp, 20px) + 30px); max-width: 24em; margin-inline: auto; padding-inline: 8px; font-size: clamp(1.0625rem, 1.5vw, 1.3125rem); line-height: 1.5; color: #fff; }
+  .rides:not(.calm, .disable-animations) .mini__go { width: 20px; height: 20px; vertical-align: 1px; }
+  /* on the sea the two drawn scenes are sheets of paper too, like the print and the tape: things, not marks on the sky */
+  .rides:not(.calm, .disable-animations) :is(.al-find, .al-day) { background: #fff; border-radius: 16px; box-shadow: 0 0 0 1px rgba(19, 36, 31, .07), 0 18px 30px -16px rgba(19, 36, 31, .5); }
+  .rides:not(.calm, .disable-animations) .al-find { width: 276px; padding: 14px 14px 10px; gap: 8px; }
+  .rides:not(.calm, .disable-animations) .al-find__q { height: 46px; box-shadow: 0 0 0 1.5px var(--ink); }
+  .rides:not(.calm, .disable-animations) .al-find__row { margin-inline: 12px; height: 30px; }
+  .rides:not(.calm, .disable-animations) .al-day { box-sizing: content-box; width: 250px; height: 172px; padding: 16px 16px 14px 14px; }
+  .rides:not(.calm, .disable-animations) .al-day::before, .rides:not(.calm, .disable-animations) .al-day::after { margin-top: 16px; margin-inline: 14px; }
+  .rides:not(.calm, .disable-animations) .al-day__msg--in { top: 60px; }
+  .rides:not(.calm, .disable-animations) .al-day__msg--out { top: 112px; }
+  .mini__w { display: inline-block; white-space: nowrap; }
+  .mini__w:not(:first-child)::before { content: "\00a0"; }
+  .mini__l { display: inline-block; }
 }
+@keyframes also-bob { from { transform: translateY(-1px) rotate(-.8deg); } to { transform: translateY(5px) rotate(.8deg); } }
+html.high-contrast .also__near path:first-of-type { fill: #08564F; }

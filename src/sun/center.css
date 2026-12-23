@@ -3,7 +3,6 @@
    The hero, the contact circle, the date slip and the footer were centred already. Where a section was built on its
    reading edge, it gets a centred form of the same idea instead of text simply pushed to the middle:
      the closing pair's bar and a client's bar      a short bar over the words, in the middle
-     what we build (phone)                          the ring over its name and line, as on a computer
      the steps (phone)                              the number over its step, a short stretch of the line between steps
      the steps (computer)                           each number over the middle of its column, on the line
      the questions                                  the question and its chevron stand together in the middle
@@ -24,11 +23,6 @@
 :root .voice__shot { margin-inline: auto; }
 :root .sign { padding-inline-start: 0; }
 :root .sign__wa { justify-content: center; }
-
-/* ---------- what we build: on a phone too, the ring over its name and line ---------- */
-:root .kind { grid-template-columns: 1fr; justify-items: center; text-align: center; row-gap: 6px; }
-:root .kind .ring { grid-row: auto; margin-block-end: 10px; }
-:root .kind p { max-width: 20em; }
 
 /* ---------- the steps ---------- */
 @media (max-width: 899px) {

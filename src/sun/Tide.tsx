@@ -31,8 +31,8 @@ export function Tide({ level = 0.5, deep = false }: { level?: number; deep?: boo
   )
 }
 
-/** The mark as a button on the seam between two sections. `at`: which edge of its section it rides. */
-export function Buoy({ to, label, at }: { to: string; label: string; at: 'top' | 'bottom' | 'foot' }) {
+/** The mark as a button on the seam between two sections (`top`), or on the footer's rule (`foot`). */
+export function Buoy({ to, label, at }: { to: string; label: string; at: 'top' | 'foot' }) {
   return (
     <a className={`buoy buoy--${at}`} href={`#${to}`} aria-label={label} onClick={() => track('cta_click', { placement: `buoy_${to}` })}>
       <Tide level={at === 'foot' ? 0.36 : 0.5} deep />

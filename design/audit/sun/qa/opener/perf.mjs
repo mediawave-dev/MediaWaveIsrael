@@ -3,7 +3,7 @@
 import path from 'path'
 import { createRequire } from 'module'
 import { fileURLToPath } from 'url'
-const require = createRequire('G:/Web-Dev/MediaWaveIsrael/.claude/worktrees/statement-20261112/package.json')
+const require = createRequire(new URL('../../../../../package.json', import.meta.url))
 const puppeteer = require('puppeteer')
 const HERE = path.dirname(fileURLToPath(import.meta.url)).replace(/\\/g, '/')
 const m = /^(\d+)x(\d+)@([\d.]+)$/.exec(process.argv[2] || '390x844@2')

@@ -18,8 +18,9 @@
   --sun-sweep: linear-gradient(180deg, #D3EDE8 0%, #C2E4DD 100%);
   --ink: #13241F;
   --ink-2: #3F4D48;
-  /* D274: the running text's ink, softer than the headings' (5.2:1 on the contact circle, 5.5 on the mint, 7.2 on white) */
-  --ink-text: #4A5A54;
+  /* the running text's ink, a step softer than the headings' (D274); deeper since D306, when the text became a Regular
+     cut (8.5:1 on the contact circle, 9 on the mint, 11.8 on white) */
+  --ink-text: #2B3B36;
   --paper: #FFFFFF;
   --cream: #F5F7F3;
   --blue: #13241F;
@@ -35,9 +36,10 @@
   --logo-tag: var(--ink-2);
   --mark-a: var(--ink);
   --mark-b: #14A390;
-  /* the type (fonts.css): headings, buttons and labels in EFT Artzisraeli; the running text in David Libre (D269);
-     every Latin letter in Saira Semi Condensed. */
+  /* the type (fonts.css, D306): Otiyot Simple in two cuts for everything, at three sizes: --voice the headings, --display
+     buttons and labels, --text the running text. One hand, Hebrew and Latin (fonts.css). */
   --display: "MW Head", "MW Head Fallback", Arial, sans-serif;
+  --voice: "MW Voice", "MW Voice Fallback", Arial, sans-serif;
   --text: "MW Text", "MW Text Fallback", Arial, sans-serif;
   --gutter: 16px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -69,7 +71,7 @@ html.calm :is(.buoy, .tide__run, .tide__water, .tide__deep, .mw-logo [data-part=
 .skip:focus { top: 12px; }
 
 /* ---------- type ---------- */
-.h1, .h2, .h3, .h4 { font-family: var(--display); font-weight: 700; text-wrap: balance; }
+.h1, .h2, .h3, .h4 { font-family: var(--voice); font-weight: 700; text-wrap: balance; }
 .h2 { font-weight: 400; }
 .h2 b { font-weight: 700; }
 .h1 { font-size: clamp(2.375rem, 10.4vw, 5.25rem); line-height: 1.06; }
@@ -101,8 +103,8 @@ html.calm :is(.buoy, .tide__run, .tide__water, .tide__deep, .mw-logo [data-part=
 .band--cream, .band--blue, .phero { position: relative; }
 .band--cream::before, .band--blue::before,
 .band--cream::after, .band--blue::after, .phero::after { content: ""; position: absolute; inset-inline: 0; height: var(--wave-h); background: inherit; pointer-events: none; }
-.band--cream::before, .band--blue::before { bottom: calc(100% - 1px); -webkit-mask: var(--wave-up) center / 100% 100% no-repeat; mask: var(--wave-up) center / 100% 100% no-repeat; }
-.band--cream::after, .band--blue::after, .phero::after { top: calc(100% - 1px); -webkit-mask: var(--wave-down) center / 100% 100% no-repeat; mask: var(--wave-down) center / 100% 100% no-repeat; }
+.band--cream::before, .band--blue::before { bottom: calc(100% - 2px); -webkit-mask: var(--wave-up) center / 100% 100% no-repeat; mask: var(--wave-up) center / 100% 100% no-repeat; }
+.band--cream::after, .band--blue::after, .phero::after { top: calc(100% - 2px); -webkit-mask: var(--wave-down) center / 100% 100% no-repeat; mask: var(--wave-down) center / 100% 100% no-repeat; }
 .band--cream::before, .band--cream::after { background: var(--cream); }
 .band--blue::before, .band--blue::after { background: var(--sun); }
 /* two coloured bands in a row: the first one's wave is the edge, the second adds none */
@@ -156,7 +158,8 @@ html.calm :is(.buoy, .tide__run, .tide__water, .tide__deep, .mw-logo [data-part=
 .head__tools { display: flex; align-items: center; gap: 2px; }
 .head__cta { display: none; }
 
-.pin { --p: 0; --lh: 25px; --w0: 322; --h0: 96; --w1: 132; --h1: 77; position: fixed; z-index: 50; top: 0; inset-inline-start: 0; display: flex; align-items: center; height: 66px; padding-inline-start: calc(var(--pad0, 12px) + env(safe-area-inset-right, 0px)); pointer-events: none; }
+/* D306: the disc is --lh0 beside the name and grows to --lh1 as the corner folds, so its roll (roll.ts) is seen */
+.pin { --p: 0; --lh0: 25px; --lh1: 33px; --lh: calc(var(--lh0) + (var(--lh1) - var(--lh0)) * var(--p)); --w0: 322; --h0: 96; --w1: 162; --h1: 95; position: fixed; z-index: 50; top: 0; inset-inline-start: 0; display: flex; align-items: center; height: 66px; padding-inline-start: calc(var(--pad0, 12px) + env(safe-area-inset-right, 0px)); pointer-events: none; }
 .pin > * { pointer-events: auto; }
 .pin__blob { position: absolute; top: 0; inset-inline-start: 0; width: calc(var(--w0) * 1px); height: calc(var(--h0) * 1px); max-width: none; fill: var(--paper); filter: drop-shadow(0 6px 14px rgba(23, 24, 28, .22)); pointer-events: none; transform-origin: 100% 0; transform: scale(calc(1 - (1 - var(--w1) / var(--w0)) * var(--p)), calc(1 - (1 - var(--h1) / var(--h0)) * var(--p))); will-change: transform; }
 .pin__menu { position: relative; flex: none; width: calc(44px * var(--p)); opacity: calc(var(--p) * 1.6 - .6); visibility: hidden; overflow: hidden; }
@@ -176,6 +179,8 @@ html.calm :is(.buoy, .tide__run, .tide__water, .tide__deep, .mw-logo [data-part=
 .pin__clip { display: block; direction: ltr; overflow: hidden; width: calc(var(--lh) * (1.1 + 7.16 * (1 - var(--p)))); -webkit-mask-image: linear-gradient(to left, transparent, #000 calc(48px * min(1, var(--p) * 5) * (1 - var(--p)))); mask-image: linear-gradient(to left, transparent, #000 calc(48px * min(1, var(--p) * 5) * (1 - var(--p)))); }
 .pin__clip .mw-logo { display: block; height: var(--lh); width: auto; max-width: none; }
 .pin__clip [data-part="name"], .pin__clip [data-part="drop"] { opacity: calc(1 - var(--p) * 1.7); }
+/* D306: the disc turns around its own middle (the script writes the angle) */
+.pin__clip [data-part="mark"] { transform-box: fill-box; transform-origin: 50% 50%; }
 html.menu-open .pin__blob { filter: none; }
 
 /* the menu: a sheet of paper that comes down behind the corner; rows open with one chevron */
@@ -186,8 +191,8 @@ html.menu-open .pin__blob { filter: none; }
 .sheet nav :is(a, button) { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 54px; font: 700 1.25rem/1.2 var(--display); text-align: start; border-block-end: 1px solid var(--line); }
 .sheet nav svg { opacity: .55; }
 /* narrow phones: a smaller logo, so the corner wave stays clear of the two buttons beside it */
-@media (max-width: 389px) { .pin { --lh: 22px; --w0: 284; --h0: 88; --w1: 128; --h1: 65.5; height: 64px; --pin-h: 64px; } }
-@media (max-width: 339px) { .pin { --lh: 19px; --w0: 244; --h0: 80; --w1: 122; --h1: 55; height: 60px; --pin-h: 60px; } }
+@media (max-width: 389px) { .pin { --lh0: 22px; --lh1: 30px; --w0: 284; --h0: 88; --w1: 150; --h1: 86; height: 64px; --pin-h: 64px; } }
+@media (max-width: 339px) { .pin { --lh0: 19px; --lh1: 27px; --w0: 244; --h0: 80; --w1: 138; --h1: 77; height: 60px; --pin-h: 60px; } }
 @media (min-width: 1100px) {
   .head__in { min-height: 116px; padding: 20px 40px 0; justify-content: flex-start; gap: 36px; }
   /* the links start clear of the corner wave */
@@ -200,7 +205,7 @@ html.menu-open .pin__blob { filter: none; }
   .head__cta svg:last-child { transition: transform .25s var(--ease); }
   @media (hover: hover) { .head__cta:hover svg:last-child { transform: translateX(-4px); } }
   .head__menu { display: none; }
-  .pin { --lh: 30px; --w0: 436; --h0: 124; --w1: 190; --h1: 96; height: 84px; --pin-h: 84px; --pad0: 34px; --shift: 18px; transform: translateX(calc(var(--p) * 18px)); }
+  .pin { --lh0: 30px; --lh1: 40px; --w0: 436; --h0: 124; --w1: 214; --h1: 118; height: 84px; --pin-h: 84px; --pad0: 34px; --shift: 18px; transform: translateX(calc(var(--p) * 18px)); }
   .sheet { inset-inline: 0 auto; width: 420px; padding: 96px 34px 28px; border-radius: 0; border-end-end-radius: 32px; }
 }
 
@@ -224,7 +229,9 @@ html.menu-open .pin__blob { filter: none; }
 .hero__note { font-size: .9375rem; font-weight: 600; }
 .hero__stage { position: relative; margin-block-start: 46px; }
 .sticker { position: absolute; z-index: 3; top: -34px; inset-inline-start: max(10px, 50% - 560px); width: 112px; height: 112px; display: grid; place-items: center; text-align: center; border-radius: 50%; background: var(--blue); color: #fff; font-size: .8125rem; font-weight: 600; line-height: 1.2; transform: rotate(8deg); box-shadow: 0 10px 24px -10px rgba(23, 24, 28, .5); pointer-events: none; }
-.sticker b { display: inline-block; font: 700 1.5rem/1.1 var(--display); color: var(--sun); }
+/* the one place that keeps the site's former face (D306) */
+.sticker, .sticker b { font-family: "MW Sticker", "Arial Narrow", Arial, sans-serif; }
+.sticker b { display: inline-block; font-size: 1.5rem; font-weight: 700; line-height: 1.1; color: var(--sun); }
 @media (min-width: 900px) {
   .hero { padding-block-start: 40px; }
   .hero__text { gap: 22px; }
@@ -261,7 +268,7 @@ html.menu-open .pin__blob { filter: none; }
 .wheel__card:not(.wheel__card--next, .wheel__card--full) { padding-block-start: var(--sb); background: var(--shot, none) 50% 0 / 100% 40000% no-repeat padding-box, #050807; }
 .wheel__card::before { content: ""; position: absolute; z-index: 2; top: calc(var(--cw) * .027); left: 50%; width: 31%; height: calc(var(--cw) * .092); transform: translateX(-50%); border-radius: 99px; background: radial-gradient(circle at 80% 50%, #22344a 0 calc(var(--cw) * .011), rgba(34, 52, 74, 0) calc(var(--cw) * .02)), #000; }
 .wheel__card img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; pointer-events: none; }
-.wheel__card--next { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; background: var(--ink); color: #fff; font: 700 1.5rem/1.15 var(--display); }
+.wheel__card--next { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; background: var(--ink); color: #fff; font: 700 1.5rem/1.15 var(--voice); }
 .wheel__card--next b { font-size: 2.25rem; color: var(--sun); }
 @media (min-width: 600px) { .wheel { --cw: 190px; --ch: 380px; --R: 1007.5px; } }
 @media (min-width: 900px) {
@@ -280,11 +287,13 @@ html.sun-open.sun-play .sticker { opacity: 1; transform: rotate(8deg) scale(1); 
 html.disable-animations.sun-open .wheel__ring { transform: none; }
 html.disable-animations.sun-open .sticker { opacity: 1; transform: rotate(8deg); }
 
-/* ---------- the opener (D296). From the first paint the page is a mint beach with a strip of sea at its foot (a
-   plain gradient, lower than the real sea ever rests): the cover stands over the whole page, and src/sun/opener
-   fades the real sea in over it. ---------- */
-html.mw-intro-cover body::before { content: ""; position: fixed; inset: 0; z-index: 47; background: linear-gradient(to top, #18A99B 0, #45CFBB 4.5%, #A9E8DD 8.5%, var(--sun) 10%); }
-/* The cookie note stands under the cover while the opener plays, so the last wave uncovers it with the page. It is
+/* ---------- the opener, "the horizon" (D306). From the first paint the page is a night sea: a plain gradient in the
+   colours the real sea starts with, so src/sun/opener fades it in without a seam. The pinned corner stands under the
+   sea until the opener has ended, and the disc in it is hidden until the one that flies there has landed on it. ---------- */
+html.mw-intro-cover body::before { content: ""; position: fixed; inset: 0; z-index: 47; background: linear-gradient(to bottom, #02080b 0, #050e12 26%, #0c1c20 43%, #061013 44.5%, #020708 70%, #010405 100%); }
+html.mw-intro .pin { z-index: 46; }
+html.mw-intro .pin__clip [data-part="mark"] { opacity: 0; }
+/* The cookie note stands under the cover while the opener plays, so the day uncovers it with the page. It is
    not hidden: hidden, its first paint came when the opener ended, and that paint (a blurred shadow, a glass button)
    froze the GPU for a quarter of a second in front of the visitor (D297, traced). */
 html.mw-intro .consent { z-index: 46; }
@@ -299,43 +308,17 @@ html.mw-intro :is(.buoy, .tide__run, .tide__water, .tide__deep, .mw-logo [data-p
 .about__line { font-size: clamp(1.125rem, 2.2vw, 1.3125rem); line-height: 1.7; margin-block-end: 18px; max-width: 36em; text-wrap: pretty; }
 /* the last line (D246): a light sentence, then the point, large. A yellow bar at the reading side holds them. */
 .about__close { margin-block-start: 36px; padding-inline-start: 20px; border-inline-start: 6px solid var(--sun); display: grid; gap: 6px; }
-.about__close span { font: 400 clamp(1.25rem, 4.8vw, 1.625rem)/1.3 var(--display); }
-.about__close b { font: 700 clamp(2.25rem, 9.6vw, 3.5rem)/1.05 var(--display); }
+.about__close span { font: 400 clamp(1.25rem, 4.8vw, 1.625rem)/1.3 var(--voice); }
+.about__close b { font: 700 clamp(2.25rem, 9.6vw, 3.5rem)/1.05 var(--voice); text-wrap: balance; }
 
-/* ---------- what we build: three ring circles (Libra), a name and one line each ---------- */
-.kinds { display: grid; gap: 34px; }
-.kind { display: grid; grid-template-columns: 112px 1fr; column-gap: 20px; align-items: center; }
-.kind .ring { grid-row: span 2; }
-.kind .h3 { align-self: end; }
-.kind p { align-self: start; margin-block-start: 4px; line-height: 1.55; color: var(--ink-2); }
-/* a kind leads to its page: the name is the link and the whole row takes the tap */
-.kind { position: relative; }
-.kind__link { display: inline-flex; align-items: center; gap: 8px; }
-.kind__link::after { content: ""; position: absolute; inset: -8px; }
-.kind__link svg { flex: none; transition: transform .25s var(--ease); }
-.kind__link:focus-visible { outline: none; }
-.kind:has(.kind__link:focus-visible) { outline: 3px solid var(--ink); outline-offset: 8px; border-radius: 6px; }
-@media (hover: hover) {
-  .kind:hover .kind__link svg { transform: translateX(-4px); }
-  .kind:hover .ring { box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--ink), 0 14px 24px -14px rgba(23, 24, 28, .45); }
-}
+/* what we build stands on the dark stage (kinds.css, D306) */
 /* running text never leaves one word alone on its last line */
-.kind p, .route__stop p, .contact__lede { text-wrap: pretty; }
-.ring { display: grid; place-items: center; width: 104px; height: 104px; margin: 4px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--sun), 0 14px 24px -14px rgba(23, 24, 28, .45); }
-.ring svg { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ring svg .fill { fill: var(--sun); }
-@media (min-width: 900px) {
-  .kinds { grid-template-columns: repeat(3, 1fr); gap: 40px; }
-  .kind { grid-template-columns: 1fr; justify-items: center; text-align: center; row-gap: 6px; }
-  .kind .ring { grid-row: auto; width: 150px; height: 150px; margin-block-end: 18px; }
-  .kind .ring svg { width: 72px; height: 72px; }
-  .kind p { max-width: 17em; }
-}
+.route__stop p, .contact__lede { text-wrap: pretty; }
 
 /* ---------- process: one line from the first call to the day it is live; the stops sit on it ---------- */
 .route { border-inline-start: 2px solid var(--ink); margin-inline-start: 28px; padding-inline-start: 46px; display: grid; gap: 34px; }
 .route__stop { position: relative; }
-.route__n { position: absolute; inset-inline-start: -75px; top: -10px; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; color: var(--ink); font: 400 1.75rem/1 var(--display); box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--ink); }
+.route__n { position: absolute; inset-inline-start: -75px; top: -10px; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; color: var(--ink); font: 400 1.75rem/1 var(--voice); box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--ink); }
 .route__stop p { margin-block-start: 6px; line-height: 1.6; }
 @media (min-width: 900px) {
   .route { border-inline-start: 0; margin-inline-start: 0; margin-block-start: 60px; padding-inline-start: 0; border-block-start: 2px solid var(--ink); grid-template-columns: repeat(4, 1fr); gap: 32px; }
@@ -349,15 +332,17 @@ html.mw-intro :is(.buoy, .tide__run, .tide__water, .tide__deep, .mw-logo [data-p
 /* before the dates are written (the app's first moment) the slip keeps its place: two lines, 118px at every width
    since the note under them left (D284), so the page never moves when they arrive */
 .launch:empty { min-height: 118px; background: none; box-shadow: none; }
-.launch b { font: 400 1.125rem/1.4 var(--display); }
-.launch span { font: 700 clamp(1.1875rem, 4.6vw, 1.5rem)/1.3 var(--display); }
+.launch b { font: 400 1.125rem/1.4 var(--voice); }
+.launch span { font: 700 clamp(1.1875rem, 4.6vw, 1.5rem)/1.3 var(--voice); }
 .launch strong { background: linear-gradient(var(--sun), var(--sun)) 50% 92% / 100% 36% no-repeat; padding-inline: .1em; white-space: nowrap; }
 .launch + .band__cta { margin-block-start: 28px; }
 
 /* ---------- faq ---------- */
 .faq { border-block-start: 2px solid var(--ink); }
 .faq__item { border-block-end: 2px solid var(--ink); }
-.faq__item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding-block: 12px; cursor: pointer; list-style: none; font: 700 1.1875rem/1.35 var(--display); }
+.faq__item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding-block: 12px; cursor: pointer; list-style: none; font: 400 1.25rem/1.35 var(--voice); }
+/* a question is asked lightly, and stands heavy once it is open */
+.faq__item[open] summary { font-weight: 700; }
 .faq__item summary::-webkit-details-marker { display: none; }
 .faq__item summary svg { flex: none; width: 24px; height: 24px; transition: transform .25s var(--ease); }
 .faq__item[open] summary svg { transform: rotate(-90deg); }
@@ -554,9 +539,9 @@ html.menu-open .tab { opacity: 0; pointer-events: none; }
    family: a white sheet, one heavy line, small notes. Once per page. Its order is the visitor's: how the
    price is set (the answer to the heading over it), what it includes, what costs extra, the terms. */
 .quote { padding: 22px 18px 20px; background: #fff; border-radius: 8px; box-shadow: 0 16px 30px -18px rgba(23, 24, 28, .5); }
-.quote__head { padding-block-end: 14px; border-block-end: 2px solid var(--ink); font: 400 clamp(1.3125rem, 5vw, 1.75rem)/1.25 var(--display); }
+.quote__head { padding-block-end: 14px; border-block-end: 2px solid var(--ink); font: 400 clamp(1.3125rem, 5vw, 1.75rem)/1.25 var(--voice); }
 .quote__head b { display: block; font-weight: 700; }
-.quote__sum { margin-block-start: 18px; font: 700 clamp(1.1875rem, 4.6vw, 1.5rem)/1.3 var(--display); text-wrap: balance; }
+.quote__sum { margin-block-start: 18px; font: 700 clamp(1.1875rem, 4.6vw, 1.5rem)/1.3 var(--voice); text-wrap: balance; }
 .quote__in { margin-block: 22px 2px; font-size: .875rem; color: var(--ink-2); }
 .quote__rows li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-block: 12px; border-block-end: 1px solid var(--line); line-height: 1.45; text-wrap: balance; }
 .quote__rows small { flex: none; font-size: .875rem; font-weight: 700; }
@@ -575,7 +560,7 @@ html.menu-open .tab { opacity: 0; pointer-events: none; }
 
 /* the legal text keeps its own markup (TermsBody and friends); only its dress is set here */
 .legal section { margin-block-end: 44px; }
-.legal h2 { font: 700 1.5rem/1.25 var(--display); margin-block-end: 14px; padding-block-end: 10px; border-block-end: 2px solid var(--ink); }
+.legal h2 { font: 700 1.5rem/1.25 var(--voice); margin-block-end: 14px; padding-block-end: 10px; border-block-end: 2px solid var(--ink); }
 .legal h3 { font-weight: 700; font-size: 1.125rem; margin-block: 22px 8px; }
 .legal p { margin-block-end: 12px; }
 .legal ul, .legal ol { list-style: disc; padding-inline-start: 1.3em; margin-block-end: 14px; }
@@ -595,10 +580,8 @@ html.high-contrast .wheel__card--next b { color: #fff; }
 html.high-contrast :is(.contact__disc, .wheel__card, .foot, .quote, .film) { outline: 2px solid #000; outline-offset: -2px; }
 html.high-contrast .btn--sun { border-color: #000; box-shadow: 0 0 0 2px #000; }
 
-/* Artzisraeli carries the voice of the site (Nati, 13.11.2026): headings, buttons, the menu, labels, the slip,
-   the contact ways and the footer's heads. Running text is David Libre (D269). */
-.btn, .head__nav a, .head__cta, .tab span, .field label, .contact__ways a, .crumbs, .faq summary, .sticker, .kind__link, .more, .foot nav a, .foot__in > div > a, .foot__legal { font-family: var(--display); }
-.h2, .h1 .h1__rest, .launch b, .about__close span, .sign { font-weight: 700; }
+/* what is pressed, and labels */
+.btn, .head__nav a, .head__cta, .tab span, .field label, .contact__ways a, .crumbs, .kind__link, .more, .foot nav a, .foot__in > div > a, .foot__legal { font-family: var(--display); }
 
 /* ---------- the contact circle (D256): pastel yellow, an envelope, and one moment as it comes into view.
    Before the observer runs (no script, the prerender) everything stands in its final place. ---------- */
@@ -816,7 +799,7 @@ html.high-contrast .btn--sun { border-color: #000; box-shadow: 0 0 0 2px #000; }
 /* ---------- D274: one face (Artzisraeli) for headings and text; the hierarchy is said in size and tone. The headings
    stand 10% larger, the text 6% smaller (fonts.css) and in a softer ink; the small voices in the headings' face and
    emphasis inside the text keep the full ink. ---------- */
-main :is(h1, h2, h3, h4) { font-family: "MW Head XL", "MW Head XL Fallback", Arial, sans-serif; }
+main :is(h1, h2, h3, h4) { font-family: var(--voice); }
 /* D292, D294: the text is one bold cut (Assistant Bold since D294), like OffSet Bold before it, so it keeps the softer ink and emphasis
    keeps the full ink */
 :where(main) :where(p, li, dd, td, figcaption, blockquote) { color: var(--ink-text); }

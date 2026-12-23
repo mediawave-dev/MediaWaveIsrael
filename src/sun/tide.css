@@ -12,9 +12,10 @@
 
 /* ---- the buoy: the mark as a button, riding the seam between two sections ---- */
 .buoy { position: absolute; z-index: 5; inset-inline-start: 50%; width: 60px; height: 60px; margin-inline-start: -30px; display: grid; place-items: start center; border-radius: 50%; box-shadow: 0 0 0 5px #fff, 0 14px 24px -10px rgba(19, 36, 31, .55); animation: buoy-bob 5.2s ease-in-out infinite alternate; -webkit-tap-highlight-color: transparent; }
-/* where the section's wave crosses the middle of the page (the two wave drawings of sun.css, read at x = 50%) */
-.buoy--top { top: calc(var(--wave-h) * -.54 - 30px); }
-.buoy--bottom { top: calc(100% + var(--wave-h) * .62 - 30px); }
+/* D306: one buoy down the page, not one at every seam. It stands on the steps' own edge, which is not the wave of the other
+   bands but the logo's horizon, one long arc (its top is at 83% of the wave's height in the middle of the page). */
+#process { --wave-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V86C380 -6 1060 -6 1440 86V100Z'/%3E%3C/svg%3E"); }
+.buoy--top { top: calc(var(--wave-h) * -.83 - 30px); }
 .buoy__arrow { position: relative; margin-block-start: 8px; color: #fff; transform: rotate(-90deg); }
 @keyframes buoy-bob { from { transform: translateY(-4px) rotate(-5deg); } to { transform: translateY(4px) rotate(5deg); } }
 /* a pointer over it, a finger on it: the water comes up */

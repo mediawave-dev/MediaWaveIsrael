@@ -65,8 +65,10 @@ function fontPreloadLinks(look) {
   // above the fold and loads on use.
   // D281: the running text is EFT OffSet (7 KB); the hero's lede is on the first screen, so it is preloaded too.
   // D294: the running text is Assistant Bold (its Hebrew subset, 4 KB), preloaded the same way.
-  if (look === 'sun') return `<link rel="preload" href="/fonts/eft/artzisraeli.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/assistant/assistant-hebrew-700-normal.woff2" as="font" type="font/woff2" crossorigin>`
+  // D306: the whole site is Otiyot Shir in two cuts (their Hebrew, 31 KB together), both on the first screen. The sticker's own face
+  // is not worth a place in the first round trip.
+  if (look === 'sun') return `<link rel="preload" href="/fonts/otiyot-shir/otiyot-shir-bold-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/otiyot-shir/otiyot-shir-regular-hebrew.woff2" as="font" type="font/woff2" crossorigin>`
   const extra = look === 'shot' && existsSync(resolve(DIST, 'fonts/noto/noto-sans-hebrew-latin-standard-normal.woff2'))
     ? `
     <link rel="preload" href="/fonts/noto/noto-sans-hebrew-hebrew-standard-normal.woff2" as="font" type="font/woff2" crossorigin>

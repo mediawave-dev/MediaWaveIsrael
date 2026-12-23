@@ -17,11 +17,11 @@ colors:
   mark-lower: "#14A390"
 typography:
   display:
-    fontFamily: "MW Head: EFT Artzisraeli for Hebrew, digits and punctuation; Saira Semi Condensed SemiBold for Latin; Arial metric fallback"
-    use: "buttons, labels, menus; headings (h1-h4) through MW Head XL, the same faces 10% larger"
+    fontFamily: "MW Voice (headings, 90%) and MW Head (buttons, labels, 86%): Otiyot Shir Regular and Bold, Hebrew and Latin; Arial metric fallback"
+    use: "Regular for a heading's light lead-in and a closed question; Bold for its point, names, numbers, buttons, menus, labels"
   text:
-    fontFamily: "MW Text: EFT Artzisraeli (the same face) 6% smaller for Hebrew; Saira Semi Condensed SemiBold for Latin; Arial metric fallback"
-    color: "#4A5A54 (--ink-text), emphasis and the small voices in --ink"
+    fontFamily: "MW Text: Otiyot Shir Regular at 83%, Bold for stress inside a text, Hebrew and Latin; Arial metric fallback"
+    color: "#2B3B36 (--ink-text), emphasis and the small voices in --ink"
     fontSize: "1rem to 1.125rem"
     lineHeight: 1.7
 components:
@@ -54,11 +54,10 @@ under the promise, each a real recording of the live site. Everything else is ca
 | logo | `#2F5249` to `#13241F` across Media, `#22BBA8` to `#0F8478` across Wave | the drawn wordmark (D266) |
 | mark | `#13241F` over `#14A390` | the disc; its two halves walk slowly through six colours (D262) |
 
-Type: one Hebrew face, EFT Artzisraeli, for everything (D274; before it Tirosh, then David Libre). It has one cut declared
-100 to 900, so the hierarchy is said in size and tone: headings 10% larger, running text 6% smaller in a softer ink
-(#4A5A54), emphasis and the small voices in full ink. Every Latin letter in Saira Semi Condensed SemiBold (D269, OFL).
-Sizes are set by size-adjust (fonts.css). **Artzisraeli carries every word of the site, and its web licence is not
-confirmed yet: it blocks production.**
+Type: one hand for Hebrew and English, Otiyot Shir, in two cuts (D306, drawn by Nati). Regular is what is read, Bold is
+what is said and what is pressed, so a heading's lead-in and its point, and stress inside a text, are told apart by weight.
+Sizes are set by size-adjust (fonts.css). No accented letters: those fall to Arial. The round sticker on the first screen
+alone keeps the former face, EFT Artzisraeli (D274).
 
 ## The parts
 - **The pinned corner** (Shell.tsx, Brand.tsx): a white corner wave holds the logo, the disc and the drawn name. As the
