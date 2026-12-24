@@ -7,8 +7,8 @@
 // body, the mail service failing (once, and three times in a row), the hourly ceiling, links with no
 // scheme, invisible characters, labels that are names of built-ins. No request leaves this machine.
 // Part 2 opens the site (default http://localhost:5188, the dev server) in a browser with /api/lead
-// intercepted, and uses the form as a visitor would: mail not set up, mail set up, mail failing, by
-// keyboard alone, with double presses, and with no script alive at all.
+// intercepted, and uses the form as a visitor would: mail not set up (one button, WhatsApp), mail set up (the
+// visitor picks: WhatsApp first, mail under it, D307), mail failing, by keyboard alone, with double presses, and with no script alive at all.
 // Pictures of the contact circle go to ./qa/ under the folder you run it from. Exit code 1 on any failure.
 import { createRequire } from 'module'
 import { fileURLToPath } from 'url'
@@ -418,13 +418,14 @@ if (withBrowser) {
   const puppeteer = require('puppeteer')
   const content = fs.readFileSync(path.join(root, 'src/sun/content.ts'), 'utf8')
   const copy = (key) => content.match(new RegExp(`\\b${key}: '([^']+)'`))?.[1]
-  const C = { whatsapp: copy('submitWhatsApp'), mail: copy('submit'), via: copy('viaWhatsApp'), sent: copy('sent'), failed: copy('failed') }
+  const C = { whatsapp: copy('submitWhatsApp'), mail: copy('submitMail'), via: copy('viaWhatsApp'), sent: copy('sent'), failed: copy('failed') }
   check('the form\'s lines were found in src/sun/content.ts', Object.values(C).every(Boolean), C)
   fs.mkdirSync('qa', { recursive: true })
   const browser = await puppeteer.launch({ headless: 'new' })
   const NAME = 'דנה כהן'
   const PHONE = '0521234567'
-  const BTN = '.form button[type=submit]'
+  const BTN = '.form button[type=submit]' // WhatsApp, always
+  const MAIL = '.form .form__mail' // stands there only when the server can mail
 
   /** a page with /api/lead answered as the scenario says: get = undefined lets the server itself answer */
   const open = async ({ route = '/', get, postAnswer, postDelay = 0, width = 390, height = 844, referer } = {}) => {
@@ -458,9 +459,11 @@ if (withBrowser) {
     const early = gets
     await p.evaluate(() => document.querySelector('#contact .form').scrollIntoView({ block: 'center' }))
     await p.evaluate(() => document.fonts.ready)
+    if (get?.ready) await p.waitForSelector(MAIL, { timeout: 8000 })
     await wait(700)
-    const state = () => p.evaluate((sel) => ({
+    const state = () => p.evaluate((sel, mail) => ({
       button: document.querySelector(sel).textContent.trim(),
+      mail: document.querySelector(mail)?.textContent.trim() ?? null,
       status: document.querySelector('.form__status').textContent,
       name: document.getElementById('lead-name').value,
       phone: document.getElementById('lead-phone').value,
@@ -469,7 +472,7 @@ if (withBrowser) {
       events: window.__events.filter((e) => e.event !== 'page_view').map((e) => `${e.event}${e.props.mode ? ':' + e.props.mode : ''}`),
       rawEvents: JSON.stringify(window.__events),
       fieldErrors: [...document.querySelectorAll('.field__err')].map((e) => e.textContent),
-    }), BTN)
+    }), BTN, MAIL)
     const fill = async () => { await p.type('#lead-name', NAME); await p.type('#lead-phone', PHONE) }
     return { p, posts, errors, state, fill, early }
   }
@@ -480,7 +483,7 @@ if (withBrowser) {
   for (const [label, get] of [['the server has no /api/lead at all (today)', undefined], ['/api/lead says it is not ready', { ready: false }]]) {
     const { p, posts, errors, state, fill } = await open({ get })
     let s = await state()
-    check(`${label}: the button says "${C.whatsapp}"`, s.button === C.whatsapp, s.button)
+    check(`${label}: one button, and it says "${C.whatsapp}"`, s.button === C.whatsapp && s.mail === null, s)
     await p.click(BTN)
     s = await state()
     check(`${label}: an empty form shows its two errors and opens nothing`, s.fieldErrors.length === 2 && s.opened.length === 0, s)
@@ -517,10 +520,10 @@ if (withBrowser) {
     const { p, posts, errors, state, fill, early } = await open({ get: { ready: true }, postAnswer: { status: 200, body: { ok: true } } })
     check('ready: /api/lead is asked only once the form is near, not when the page loads', early === 0, early)
     let s = await state()
-    check(`ready: the button says "${C.mail}"`, s.button === C.mail, s.button)
+    check(`ready: the first button says "${C.whatsapp}" and the second "${C.mail}"`, s.button === C.whatsapp && s.mail === C.mail, s)
     await fill()
-    await p.click(BTN)
-    await p.click(BTN).catch(() => {})
+    await p.click(MAIL)
+    await p.click(MAIL).catch(() => {})
     const ok = await settled(p, C.sent)
     s = await state()
     check(`ready: the form says "${C.sent}"`, ok, s.status)
@@ -530,26 +533,40 @@ if (withBrowser) {
       b.name === NAME && b.phone === PHONE && /אשמח לשמוע/.test(b.ask) && b.page === '/' && b.t >= 1500 && b.mw_hp7 === '' && Object.keys(b).length === 6, b)
     check('ready: the fields are emptied and WhatsApp is not opened', s.name === '' && s.phone === '' && s.opened.length === 0, s)
     check('ready: the send is counted as mail, with no personal data', s.events.join() === 'form_view,form_start,form_submit:mail' && noPersonal(s), s.events)
-    // an impatient extra tap that lands after the answer: no red errors over "received", no second enquiry
+    // an impatient extra tap that lands after the answer, on either button: no red errors over "received", no second enquiry
+    await p.click(MAIL)
     await p.click(BTN)
     await wait(400)
     s = await state()
-    check('ready: one more press after the answer leaves the answer alone', s.fieldErrors.length === 0 && s.status === C.sent && posts.length === 1 && s.opened.length === 0, s)
+    check('ready: one more press on each button after the answer leaves the answer alone', s.fieldErrors.length === 0 && s.status === C.sent && posts.length === 1 && s.opened.length === 0, s)
     check('ready: no script error', errors.length === 0, errors)
     await p.screenshot({ path: 'qa/lead-390-sent.png' })
     await p.close()
   }
 
-  // 2b. keyboard only, a send that fails: the focus stays on the button from the press to the answer, so
-  //     the way out ("send through WhatsApp") is under the finger and not behind the focus point
+  // 2a. mail is on offer, and the visitor picks WhatsApp: by the button, and by Enter in the last field
+  for (const [how, go] of [['the first button', (p) => p.click(BTN)], ['Enter in the phone field', (p) => p.keyboard.press('Enter')]]) {
+    const { p, posts, errors, state, fill } = await open({ get: { ready: true }, postAnswer: { status: 200, body: { ok: true } } })
+    await fill()
+    await go(p)
+    await wait(300)
+    const s = await state()
+    check(`ready, ${how}: WhatsApp opens with the message, and nothing is posted to the mail`,
+      s.opened.length === 1 && s.opened[0].startsWith('https://wa.me/') && s.opened[0].includes(NAME) && s.opened[0].includes(PHONE) && s.status === C.via && posts.length === 0, [s, posts.length])
+    check(`ready, ${how}: counted as WhatsApp`, s.events.join() === 'form_view,form_start,form_submit:whatsapp' && noPersonal(s) && errors.length === 0, [s.events, errors])
+    await p.close()
+  }
+
+  // 2b. keyboard only, a mail that fails: the focus stays on its button from the press to the answer, and the way
+  //     out ("send through WhatsApp") is one step back
   {
     const { p, posts, state } = await open({ get: { ready: true }, postAnswer: { status: 502, body: { ok: false, error: 'send' } }, postDelay: 900 })
     const button = () => p.evaluate((sel) => {
       const b = document.querySelector(sel)
       return { focused: document.activeElement === b, disabled: b.disabled, aria: b.getAttribute('aria-disabled'), text: b.textContent.trim(), dim: getComputedStyle(b).opacity }
-    }, BTN)
+    }, MAIL)
     await p.focus('#lead-name')
-    await p.keyboard.type(NAME); await p.keyboard.press('Tab'); await p.keyboard.type(PHONE); await p.keyboard.press('Tab')
+    await p.keyboard.type(NAME); await p.keyboard.press('Tab'); await p.keyboard.type(PHONE); await p.keyboard.press('Tab'); await p.keyboard.press('Tab')
     await p.keyboard.press('Space')
     await wait(400)
     const during = await button()
@@ -558,12 +575,13 @@ if (withBrowser) {
     await p.keyboard.press('Space')
     const said = await settled(p, C.failed)
     const after = await button()
-    check('keyboard: after the failure the focus is on the same button, which now says WhatsApp', said && after.focused && after.aria === null && after.text === C.whatsapp, after)
+    check('keyboard: after the failure the focus is on the same button, ready for another try', said && after.focused && after.aria === null && after.text === C.mail, after)
     check('keyboard: a second press during the send was not a second enquiry', posts.length === 1, posts.length)
+    await p.keyboard.down('Shift'); await p.keyboard.press('Tab'); await p.keyboard.up('Shift')
     await p.keyboard.press('Space')
     await wait(300)
     const s = await state()
-    check('keyboard: one more press, with no Tab in between, opens WhatsApp with the message', s.opened.length === 1 && s.opened[0].includes(NAME) && s.opened[0].includes(PHONE), s.opened)
+    check('keyboard: one step back and a press open WhatsApp with the message', s.opened.length === 1 && s.opened[0].includes(NAME) && s.opened[0].includes(PHONE), s.opened)
     await p.close()
   }
 
@@ -571,16 +589,16 @@ if (withBrowser) {
   for (const [label, postAnswer] of [['the server answers 502', { status: 502, body: { ok: false, error: 'send' } }], ['the request never arrives', 'offline']]) {
     const { p, posts, errors, state, fill } = await open({ get: { ready: true }, postAnswer })
     await fill()
-    await p.click(BTN)
+    await p.click(MAIL)
     const said = await settled(p, C.failed)
     let s = await state()
     check(`failure (${label}): the form says "${C.failed}"`, said && s.status !== C.sent, s.status)
-    check(`failure (${label}): what was typed stays, and the button now says "${C.whatsapp}"`, s.name === NAME && s.phone === PHONE && s.button === C.whatsapp && s.opened.length === 0, s)
+    check(`failure (${label}): what was typed stays, and WhatsApp is still the first button`, s.name === NAME && s.phone === PHONE && s.button === C.whatsapp && s.opened.length === 0, s)
     if (label.includes('502')) await p.screenshot({ path: 'qa/lead-390-failed.png' })
     await p.click(BTN)
     await wait(300)
     s = await state()
-    check(`failure (${label}): the next press opens WhatsApp with the same message`,
+    check(`failure (${label}): the WhatsApp button opens it with the same message`,
       s.opened.length === 1 && s.opened[0].includes(NAME) && s.opened[0].includes(PHONE) && s.opened[0].includes('אשמח לשמוע') && s.status === C.via, s.opened)
     check(`failure (${label}): one post only, counted as failed and then as WhatsApp`, posts.length === 1 && s.events.join() === 'form_view,form_start,form_submit:mail_failed,form_submit:whatsapp_after_fail', [posts.length, s.events])
     check(`failure (${label}): no script error`, errors.length === 0, errors)
@@ -591,10 +609,10 @@ if (withBrowser) {
   {
     const { p, state, fill } = await open({ get: { ready: true }, postAnswer: { status: 400, body: { ok: false, error: 'phone' } } })
     await fill()
-    await p.click(BTN)
+    await p.click(MAIL)
     await p.waitForSelector('#lead-phone-err', { timeout: 8000 }).catch(() => {})
     const s = await state()
-    check('a field the server refuses is marked on the field, and nothing is called sent', s.fieldErrors.length === 1 && s.status === '' && s.button === C.mail && s.opened.length === 0, s)
+    check('a field the server refuses is marked on the field, and nothing is called sent', s.fieldErrors.length === 1 && s.status === '' && s.mail === C.mail && s.opened.length === 0, s)
     await p.close()
   }
 
@@ -602,7 +620,7 @@ if (withBrowser) {
   {
     const { p, posts, fill } = await open({ route: '/services/landing-pages/', get: { ready: true }, postAnswer: { status: 200, body: { ok: true } } })
     await fill()
-    await p.click(BTN)
+    await p.click(MAIL)
     await settled(p, C.sent)
     check('a service page posts its own sentence and path', posts.length === 1 && posts[0].page === '/services/landing-pages/' && posts[0].ask.length > 5, posts[0])
     console.log(`      its sentence: ${posts[0]?.ask}`)

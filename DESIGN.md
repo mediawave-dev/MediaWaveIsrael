@@ -58,6 +58,9 @@ Type: one hand for Hebrew and English, Otiyot Shir, in two cuts (D306, drawn by 
 what is said and what is pressed, so a heading's lead-in and its point, and stress inside a text, are told apart by weight.
 Sizes are set by size-adjust (fonts.css). No accented letters: those fall to Arial. The round sticker on the first screen
 alone keeps the former face, EFT Artzisraeli (D274).
+What is not ours is not written in our hand (D307): Google's credit "Google Maps" is in Roboto or the device's sans, regular,
+`#1F1F1F`, never translated; the WhatsApp thread, the search page and the calendar with its chat are in the device's own
+face (`--device`), because they picture other programs.
 
 ## The parts
 - **The pinned corner** (Shell.tsx, Brand.tsx): a white corner wave holds the logo, the disc and the drawn name. As the

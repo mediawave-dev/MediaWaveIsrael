@@ -1,7 +1,7 @@
 /**
  * The site's own form endpoint (/api/lead, D218). The site asks once per page load whether mail is set
- * up on the server. Until it is, and wherever there is no Pages Function (the dev server, a local
- * preview, the prerender), the form keeps handing its message to WhatsApp, which works today.
+ * up on the server. Only then does the form offer mail beside WhatsApp (D307). Wherever there is no Pages
+ * Function (the dev server, a local preview, the prerender) it offers WhatsApp alone.
  */
 
 export interface Lead {

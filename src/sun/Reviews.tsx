@@ -102,7 +102,7 @@ export default function Reviews() {
           <span className="reviews__of">
             <Stars rating={answer.rating} size={22} />
             {/* Google's terms: Places data shown without a map carries "Google Maps", in English, unchanged and on one line */}
-            <a className="reviews__maps" href={answer.url} {...out} lang="en" dir="ltr" onClick={() => track('cta_click', { placement: 'google_reviews_maps' })}>Google Maps</a>
+            <a className="reviews__maps" href={answer.url} {...out} lang="en" dir="ltr" translate="no" onClick={() => track('cta_click', { placement: 'google_reviews_maps' })}>Google Maps</a>
           </span>
         </div>
         <ul className="reviews__list">

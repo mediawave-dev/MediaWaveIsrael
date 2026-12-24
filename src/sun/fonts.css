@@ -9,6 +9,9 @@
    here (90, 86, 83%) keep the lines and the heights the page was built on.
    Each cut is two files: the Hebrew with digits and marks (preloaded, scripts/prerender.mjs), and the Latin, which comes
    when a page has a Latin letter. No letters with accents: those fall to Arial.
+   Not in this hand (D307, Nati, 24.12.2026: "תחריג את הפונט וכל דבר נוסף שנראה לך להחריג"): what is not ours. Google's credit
+   "Google Maps" (reviews.css) is in Roboto or the device's sans, as Google's policy asks; the WhatsApp thread (stage.css),
+   the search and the calendar with its chat (also.css) picture other programs, so they are in the device's face (--device).
    Every face of one weight has the same weight range on purpose: Chrome groups a family's faces by equal ranges and
    picks one group per weight (D292).
      python -m fontTools.subset OtiyotShir-Bold.ttf --layout-features=kern --flavor=woff2 --unicodes="<the range below>"

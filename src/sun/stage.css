@@ -39,7 +39,7 @@ html:is(.calm, .disable-animations) .pitch__mark::before { animation: none; }
 .custom { padding-block: 72px calc(var(--wave-h) + 84px); }
 .chat {
   width: min(100%, 420px); margin-inline: auto; border-radius: 26px; overflow: hidden; text-align: start;
-  font-family: var(--text);
+  font-family: var(--device);
   -webkit-font-smoothing: antialiased; color: #111B21; background: #EFEAE2;
   box-shadow: 0 0 0 1px rgba(11, 20, 26, .08), 0 34px 60px -34px rgba(11, 20, 26, .45);
 }
@@ -76,7 +76,8 @@ html:is(.calm, .disable-animations) .pitch__mark::before { animation: none; }
 }
 .chat__msg:first-child { border-start-start-radius: 0; margin-block-start: 2px; }
 .chat__msg:first-child::before { content: ""; position: absolute; top: 0; inset-inline-start: -8px; width: 8px; height: 13px; background: #fff; clip-path: polygon(0 0, 100% 0, 0 100%); }
-.chat__time { float: inline-end; position: relative; top: 7px; margin-inline-start: 12px; font-size: .6875rem; line-height: 1; color: #667781; white-space: nowrap; }
+/* a margin and not an offset, so the bubble makes room when the time falls to a line of its own */
+.chat__time { float: inline-end; margin-block-start: 7px; margin-inline-start: 12px; font-size: .6875rem; line-height: 1; color: #667781; white-space: nowrap; }
 
 /* D295: the conversation. Its box keeps its height from the first tap (Home.tsx, useChat) and the lines scroll inside it */
 /* flow-root: the "היום" chip's top margin stays inside the box before and after it is held (overflow makes it a
