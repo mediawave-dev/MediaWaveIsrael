@@ -3,6 +3,14 @@
    A script that fills every field it finds fills this one too, and its enquiry is refused. */
 .form__trap { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
 
-/* While the enquiry is on its way the button looks as a disabled one does (.btn[disabled] in sun.css) but
-   keeps the keyboard focus, so the answer finds the visitor where they pressed. */
+/* D307: the second way, mail. The same capsule and the same parts as the WhatsApp button over it, one step quieter:
+   lower, and a line in place of the glass, so the eye still goes to WhatsApp first. */
+html .form .btn.btn.form__mail { min-height: 48px; margin-block-start: -4px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px rgba(19, 36, 31, .5); font-size: 1rem; }
+html .form .btn.btn.form__mail::before, html .form .btn.btn.form__mail::after { display: none; }
+.form__mail > svg { width: 20px; height: 20px; }
+@media (hover: hover) { html .form .btn.btn.form__mail:hover { background: rgba(255, 255, 255, .4); } }
+html.high-contrast .form .btn.btn.form__mail { background: #fff; box-shadow: 0 0 0 2px #000; }
+
+/* While the enquiry is on its way both buttons look as a disabled one does (.btn[disabled] in sun.css) but
+   keep the keyboard focus, so the answer finds the visitor where they pressed. */
 .btn[aria-disabled="true"] { opacity: .6; cursor: default; }

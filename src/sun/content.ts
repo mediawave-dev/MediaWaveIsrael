@@ -178,8 +178,10 @@ export const FAQ = {
 export const CONTACT = {
   h2: 'השאירו |פרטים',
   lede: 'אנחנו חוזרים אליכם תוך 24 שעות בימי עסקים.',
-  submit: 'שליחה',
-  submitWhatsApp: 'שליחה בוואטסאפ', // [קופי: נתי] the button says what it does: it opens WhatsApp with the message
+  // D307 (Nati, 24.12.2026): WhatsApp first, mail as the visitor's choice. Each button says what it does.
+  submitWhatsApp: 'שליחה בוואטסאפ', // [קופי: נתי]
+  submitMail: 'שליחה במייל',
+  sending: 'שולחים...',
   viaWhatsApp: 'ההודעה מחכה לכם בוואטסאפ. נשאר רק לשלוח.',
   sent: 'קיבלנו. נחזור אליכם תוך 24 שעות בימי עסקים.',
   failed: 'השליחה לא הצליחה. אפשר לכתוב לנו בוואטסאפ או להתקשר.',

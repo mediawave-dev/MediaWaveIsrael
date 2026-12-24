@@ -369,9 +369,9 @@ const ASK = 'אשמח לשמוע על דף נחיתה או אתר.'
 const leadText = (name: string, phone: string, ask = ASK) => `היי, אני ${name}.\n${ask}\nהטלפון שלי ${phone}`
 
 /** `ask` is the sentence about what the visitor wants: a service page passes its own, so the message fits the page.
-    The form sends in one of two ways and its button says which. Where the server can mail (/api/lead answers
-    that it is ready) the enquiry is posted and reaches the studio whatever the visitor does next. Everywhere
-    else, and after a send that failed, the same words open in WhatsApp for the visitor to send. */
+    D307 (Nati, 24.12.2026: "אני מעדיף שפניות יגיע לוואטסאפ עם אפשרות שיגיע גם למייל לבחירת המשתמש"): two ways, and the
+    visitor picks. The main button, and Enter, open WhatsApp with the message written. The quieter one under it posts
+    the same enquiry to the studio's mail; it stands there only when /api/lead says it can really send. */
 export function LeadForm({ placement = 'contact_form', ask = ASK }: { placement?: string; ask?: string }) {
   const [data, setData] = useState({ name: '', phone: '' })
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
@@ -381,11 +381,12 @@ export function LeadForm({ placement = 'contact_form', ask = ASK }: { placement?
   const form = useRef<HTMLFormElement>(null)
   const trap = useRef<HTMLInputElement>(null)
   const send = useRef<HTMLButtonElement>(null)
+  const sendMail = useRef<HTMLButtonElement>(null)
   // D275: the button answers the form. The moment both fields are right its chevrons step forward once (ready to
   // send), and while the enquiry is on its way they keep flowing.
   const ready = isValidName(data.name.trim()) && isValidPhone(data.phone.trim())
   useEffect(() => { if (ready) cue(send.current, 'flow') }, [ready])
-  useEffect(() => { keepFlowing(send.current, sending) }, [sending])
+  useEffect(() => { keepFlowing(sendMail.current, sending) }, [sending])
   // refs, not state: they are read inside handlers and must be true the moment they are set
   const busy = useRef(false)
   const mailFailed = useRef(false)
@@ -394,12 +395,12 @@ export function LeadForm({ placement = 'contact_form', ask = ASK }: { placement?
   const openedAt = useRef(0)
 
   // The server is asked only when the form is about to come into view, so the answer is there before the
-  // button is read and a visit that never reaches the form costs no request. Seeing the form is counted once.
+  // buttons are read and a visit that never reaches the form costs no request. Seeing the form is counted once.
   useEffect(() => {
     const el = form.current
     if (!el || (window as unknown as { __PRERENDER__?: boolean }).__PRERENDER__) return
     let live = true
-    const near = () => { void leadReady().then((ok) => { if (live && ok && !mailFailed.current) setMail(true) }) }
+    const near = () => { void leadReady().then((ok) => { if (live && ok) setMail(true) }) }
     const seen = () => { seenAt.current ||= Date.now(); track('form_view', { placement }) }
     if (!('IntersectionObserver' in window)) { near(); seen(); return () => { live = false } }
     const once = (run: () => void, init: IntersectionObserverInit) => {
@@ -425,28 +426,34 @@ export function LeadForm({ placement = 'contact_form', ask = ASK }: { placement?
     return !!first
   }
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    // a second press while the first is on its way is not a second enquiry
-    if (busy.current) return
+  /** What was typed, checked; null when there is nothing to send (the errors are then on the fields). */
+  const enquiry = () => {
+    // a press while a mail is on its way is not a second enquiry
+    if (busy.current) return null
     // one more press right after "received" (the fields are empty again) is not a new enquiry with two errors
-    if (status === CONTACT.sent && !data.name && !data.phone) return
+    if (status === CONTACT.sent && !data.name && !data.phone) return null
     const name = data.name.trim()
     const phone = data.phone.trim()
-    if (refuse({ ...(!isValidName(name) && { name: validationErrors.name }), ...(!isValidPhone(phone) && { phone: validationErrors.phone }) })) return
+    if (refuse({ ...(!isValidName(name) && { name: validationErrors.name }), ...(!isValidPhone(phone) && { phone: validationErrors.phone }) })) return null
+    return { name, phone }
+  }
 
-    // No mail here, or the mail just failed: hand the message to WhatsApp, prefilled. Never pretend it was sent.
-    // Opened inside the press itself, before anything is awaited, so no browser blocks the new tab.
-    if (!mail) {
-      // a double click is one message, not two WhatsApp tabs and two counted sends
-      if (Date.now() - openedAt.current < 1000) return
-      openedAt.current = Date.now()
-      track('form_submit', { placement, mode: mailFailed.current ? 'whatsapp_after_fail' : 'whatsapp' })
-      window.open(getWhatsAppUrl(leadText(name, phone, ask)), '_blank', 'noopener')
-      setStatus(CONTACT.viaWhatsApp)
-      return
-    }
+  // The message is handed to WhatsApp, prefilled, and the form never pretends it was sent. Opened inside the press
+  // itself, before anything is awaited, so no browser blocks the new tab.
+  const toWhatsApp = (e: FormEvent) => {
+    e.preventDefault()
+    const who = enquiry()
+    // a double click is one message, not two WhatsApp tabs and two counted sends
+    if (!who || Date.now() - openedAt.current < 1000) return
+    openedAt.current = Date.now()
+    track('form_submit', { placement, mode: mailFailed.current ? 'whatsapp_after_fail' : 'whatsapp' })
+    window.open(getWhatsAppUrl(leadText(who.name, who.phone, ask)), '_blank', 'noopener')
+    setStatus(CONTACT.viaWhatsApp)
+  }
 
+  const toMail = async () => {
+    const who = enquiry()
+    if (!who) return
     busy.current = true
     setSending(true)
     setStatus('')
@@ -454,22 +461,22 @@ export function LeadForm({ placement = 'contact_form', ask = ASK }: { placement?
     const since = seenAt.current || (seenAt.current = Date.now())
     const early = MIN_FILL_MS - (Date.now() - since)
     if (early > 0) await new Promise((r) => window.setTimeout(r, early))
-    const out = await sendLead({ name, phone, ask, t: Date.now() - since, trap: trap.current?.value ?? '' })
+    const out = await sendLead({ ...who, ask, t: Date.now() - since, trap: trap.current?.value ?? '' })
     busy.current = false
     setSending(false)
 
     if (out.ok) {
       track('form_submit', { placement, mode: 'mail' })
+      mailFailed.current = false
       setData({ name: '', phone: '' })
       setStatus(CONTACT.sent)
       return
     }
     // the server's own check refused a field the browser let through: say it on the field
     if (out.error === 'name' || out.error === 'phone') { refuse({ [out.error]: validationErrors[out.error] }); return }
-    // Not sent, and the form says so. What the visitor typed stays, and the button now sends it through WhatsApp.
+    // Not sent, and the form says so. What the visitor typed stays, ready for the WhatsApp button or another try.
     track('form_submit', { placement, mode: 'mail_failed' })
     mailFailed.current = true
-    setMail(false)
     setStatus(CONTACT.failed)
   }
 
@@ -486,7 +493,7 @@ export function LeadForm({ placement = 'contact_form', ask = ASK }: { placement?
     // method="dialog" outside a dialog submits nowhere: a press before the script is alive (the prerendered
     // page on a slow phone) leaves the page and the typed fields as they are. Without it the browser would
     // reload the page with the name and the phone in the address.
-    <form ref={form} className="form" method="dialog" onSubmit={submit} noValidate>
+    <form ref={form} className="form" method="dialog" onSubmit={toWhatsApp} noValidate>
       {input('name', 'שם מלא', { type: 'text', autoComplete: 'name' })}
       {input('phone', 'טלפון נייד', { type: 'tel', inputMode: 'tel', autoComplete: 'tel', dir: 'ltr' })}
       {/* the field people never see (lead.css): a script that fills it is refused by the server */}
@@ -494,8 +501,13 @@ export function LeadForm({ placement = 'contact_form', ask = ASK }: { placement?
       {/* aria-disabled, not disabled: a disabled button drops the keyboard focus to the page body, and the
           visitor would have to hunt for the button again after the answer. busy blocks a second send. */}
       <button ref={send} className="btn btn--white btn--wide" type="submit" aria-disabled={sending || undefined}>
-        <span>{sending ? 'שולחים...' : mail ? CONTACT.submit : CONTACT.submitWhatsApp}</span><Go />
+        <Glyph /><span>{CONTACT.submitWhatsApp}</span><Go />
       </button>
+      {mail && (
+        <button ref={sendMail} className="btn btn--wide form__mail" type="button" onClick={toMail} aria-disabled={sending || undefined}>
+          <IconMail /><span>{sending ? CONTACT.sending : CONTACT.submitMail}</span><Go />
+        </button>
+      )}
       <p className="form__status" role="status" aria-live="polite">{status}</p>
       <p className="form__legal">בשליחה אתם מאשרים את <a href="/privacy/">מדיניות הפרטיות</a>.</p>
     </form>

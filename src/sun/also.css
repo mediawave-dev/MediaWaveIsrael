@@ -35,8 +35,10 @@
 .al-tape:has(canvas[data-on]) img { visibility: hidden; }
 
 /* ---------- a search, and one result ---------- */
+/* D307: a search page and a calendar with a chat are other programs, so their words are in the device's own face */
+:is(.al-find, .al-day), :is(.al-find, .al-day) :is(p, span) { font-family: var(--device); }
 .al-find { width: 252px; display: grid; gap: 11px; text-align: start; }
-.al-find__q { display: flex; align-items: center; gap: 10px; width: 100%; height: 50px; padding-inline: 16px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1.5px var(--ink), 0 14px 22px -16px rgba(19, 36, 31, .5); font: 400 1.0625rem/1 var(--text); color: var(--ink); }
+.al-find__q { display: flex; align-items: center; gap: 10px; width: 100%; height: 50px; padding-inline: 16px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1.5px var(--ink), 0 14px 22px -16px rgba(19, 36, 31, .5); font: 400 1.0625rem/1 var(--device); color: var(--ink); }
 .al-find__q svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
 .al-find__type { --t: clamp(0, calc((var(--p, 1) - .16) / .5), 1); position: relative; white-space: nowrap; }
 .al-find__type span { display: block; padding-block: 4px; clip-path: inset(0 0 0 calc((1 - var(--t)) * 100%)); }
@@ -44,15 +46,15 @@
 .al-find__row { height: 34px; margin-inline: 14px; background: linear-gradient(#E1E9E6, #E1E9E6) 100% 4px / 62% 9px no-repeat, linear-gradient(#EDF2F0, #EDF2F0) 100% 21px / 88% 8px no-repeat; }
 .al-find__hit { --t: clamp(0, calc((var(--p, 1) - .7) / .26), 1); --e: calc(var(--t) * var(--t) * (3 - 2 * var(--t))); position: relative; isolation: isolate; width: 100%; display: grid; padding: 9px 14px 10px; }
 .al-find__hit::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; background: var(--sun); transform: scaleX(var(--e)); transform-origin: right; }
-.al-find__hit b { font: 700 1.125rem/1.3 var(--voice); color: var(--ink); }
+.al-find__hit b { font: 700 1.125rem/1.3 var(--device); color: var(--ink); }
 .al-find__hit span { font-size: .9375rem; line-height: 1.4; color: var(--ink-2); }
 
 /* ---------- an hour that is taken, and a question answered inside it ---------- */
 .al-day { position: relative; width: 256px; height: 214px; display: grid; grid-template: 152px 40px / 44px 1fr; column-gap: 8px; align-items: start; }
-.al-day__h { grid-column: 1; font: 400 .8125rem/1 var(--text); color: var(--ink-2); direction: ltr; }
+.al-day__h { grid-column: 1; font: 400 .8125rem/1 var(--device); color: var(--ink-2); direction: ltr; }
 .al-day::before, .al-day::after { content: ""; position: absolute; inset-inline: 52px 0; height: 1px; background: var(--line); }
 .al-day::before { top: 6px; } .al-day::after { top: 158px; }
-.al-day__meet { grid-area: 1 / 2; width: 100%; height: 152px; margin: 6px 0 0 !important; padding: 9px 14px; text-align: start; background: var(--sun); border-inline-start: 5px solid var(--ink); border-radius: 4px 10px 10px 4px; font: 700 1.0625rem/1.2 var(--voice); color: var(--ink); }
+.al-day__meet { grid-area: 1 / 2; width: 100%; height: 152px; margin: 6px 0 0 !important; padding: 9px 14px; text-align: start; background: var(--sun); border-inline-start: 5px solid var(--ink); border-radius: 4px 10px 10px 4px; font: 700 1.0625rem/1.2 var(--device); color: var(--ink); }
 html[dir="rtl"] .al-day__meet { border-radius: 10px 4px 4px 10px; }
 .al-day__msg { --e: calc(var(--t) * var(--t) * (3 - 2 * var(--t))); position: absolute; margin: 0 !important; width: fit-content; max-width: 200px; padding: 8px 13px 9px; font-size: .9375rem; line-height: 1.35; text-align: start; transform: translateY(calc((1 - var(--e)) * 22px)) scale(calc(.92 + .08 * var(--e))); opacity: var(--e); box-shadow: 0 12px 20px -12px rgba(19, 36, 31, .5); }
 .al-day__msg--in { --t: clamp(0, calc((var(--p, 1) - .3) / .24), 1); top: 48px; inset-inline-start: 40px; background: #fff; color: var(--ink); border-radius: 4px 16px 16px 16px; transform-origin: 100% 0; }

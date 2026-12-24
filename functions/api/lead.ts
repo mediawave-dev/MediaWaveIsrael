@@ -1,8 +1,8 @@
 /**
  * Cloudflare Pages Function: /api/lead (D218, refitted to the two-field form of the statement site)
  *
- * GET  answers { ready }: whether this deployment can mail an enquiry. The form asks once and decides
- *      at run time; until the settings exist it keeps handing its message to WhatsApp, as before.
+ * GET  answers { ready }: whether this deployment can mail an enquiry. The form asks once. Its main button always
+ *      opens WhatsApp; the second one, "send by mail", stands there only when the answer is yes (D307).
  * POST mails one enquiry to the studio. A send to a verified destination address is free on every plan of
  *      Cloudflare and needs no third party.
  *
